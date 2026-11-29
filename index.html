@@ -380,6 +380,7 @@
                     <div class="ktv-result" id="ktvResult">
                         <div class="ktv-result-empty">录入 BUN 与治疗时长后自动计算</div>
                     </div>
+                    <p class="food-source">计算数据仅供参考，具体以医生告知结果为准</p>
 
                     <form id="ktvSaveForm" class="ktv-save-row hidden">
                         <input type="date" id="ktvSaveDate" class="ktv-select">
@@ -473,6 +474,93 @@
                 <p class="food-source">血压分级依据《中国高血压防治指南》及透析患者常用参考值，仅供自我监测，具体以医生判断为准</p>
             </div>
         </section>
+        <!-- Tab: 血糖记录（可选功能，默认隐藏，由任务页开关控制） -->
+        <section id="tab-glucose" class="tab-page module-glucose" style="display:none;">
+            <!-- 摘要卡：最近一次 + 近7天平均 -->
+            <div class="card bp-summary-card">
+                <h2 class="card-title">血糖概况</h2>
+                <div id="glSummary"></div>
+            </div>
+
+            <!-- 录入表单（默认折叠） -->
+            <div class="card metric-form-card collapsed" id="glFormCard">
+                <h2 class="card-title metric-form-toggle" id="glFormTitle" onclick="GlucoseManager.toggleForm()">
+                    <span class="metric-toggle-icon" id="glFormIcon">▶</span>
+                    记录血糖
+                    <small class="metric-toggle-tip">点击展开录入</small>
+                </h2>
+                <div class="metric-form-body" id="glFormBody" style="display:none">
+                    <p class="metric-hint">居家/透析日血糖随手记，按测量时点自动判断高低并画出变化趋势</p>
+                    <form id="glForm" class="bp-form">
+                        <div class="bp-input-row">
+                            <div class="bp-field">
+                                <label for="glValue">血糖值 <small>mmol/L</small></label>
+                                <input type="number" id="glValue" inputmode="decimal" min="1" max="40" step="0.1" placeholder="如 6.5" required enterkeyhint="next">
+                            </div>
+                            <div class="bp-field">
+                                <label for="glTiming">测量时点</label>
+                                <select id="glTiming" class="gl-select" inputmode="none">
+                                    <option value="fasting">空腹</option>
+                                    <option value="breakfast">早餐后</option>
+                                    <option value="lunch">午餐后</option>
+                                    <option value="dinner">晚餐后</option>
+                                    <option value="bedtime">睡前</option>
+                                    <option value="random">随机</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="bp-input-row">
+                            <div class="bp-field">
+                                <label for="glDate">日期</label>
+                                <input type="date" id="glDate" inputmode="none">
+                            </div>
+                            <div class="bp-field">
+                                <label for="glTime">时间</label>
+                                <input type="time" id="glTime" inputmode="none">
+                            </div>
+                        </div>
+                        <label class="gl-check-row" for="glDialysis">
+                            <input type="checkbox" id="glDialysis">
+                            <span>当天是透析日</span>
+                        </label>
+                        <div class="bp-field bp-note-field">
+                            <label for="glNote">备注 <small>选填，如：餐后2小时、注射胰岛素后、头晕</small></label>
+                            <input type="text" id="glNote" maxlength="60" placeholder="记点什么，方便日后回想当时情况" enterkeyhint="done">
+                        </div>
+                        <button type="submit" class="btn-primary">保存记录</button>
+                        <button type="button" id="cancelGlEditBtn" class="btn-cancel hidden">取消编辑</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 趋势图 -->
+            <div class="card" id="glChartWrap">
+                <div class="card-header-row">
+                    <h2 class="card-title">血糖趋势</h2>
+                    <span class="bp-chart-hint">最近 14 次</span>
+                </div>
+                <div class="bp-chart-box">
+                    <canvas id="glChart"></canvas>
+                </div>
+                <p class="bp-legend">🟣 血糖　点色：🔵偏低 🟢正常 🟠偏高 🔴较高/很高</p>
+            </div>
+            <div class="card hidden" id="glChartEmpty">
+                <p class="empty-hint">记录满 2 次后这里会显示血糖变化曲线</p>
+            </div>
+
+            <!-- 记录列表 -->
+            <div class="card">
+                <div class="card-header-row">
+                    <h2 class="card-title">全部记录</h2>
+                    <span id="glCount" class="badge">0 条</span>
+                </div>
+                <div id="glList" class="bp-list">
+                    <p class="empty-hint">暂无血糖记录</p>
+                </div>
+                <p class="food-source">血糖参考范围依据《中国糖尿病防治指南》及透析患者血糖管理常用参考值，空腹与餐后标准不同；仅供自我监测，具体以医生判断为准</p>
+            </div>
+        </section>
+
         <!-- Tab 5: 钾/磷含量食物 -->
         <section id="tab-foods" class="tab-page">
             <div class="card">
@@ -517,6 +605,20 @@
 
         <!-- Tab 6: 任务管理 -->
         <section id="tab-tasks" class="tab-page">
+            <!-- 功能模块开关（可选功能在此开启） -->
+            <div class="card module-switch-card">
+                <h2 class="card-title">功能模块</h2>
+                <p class="module-switch-hint">按需开启，不需要的功能可关闭，入口会隐藏但数据不丢失</p>
+                <label class="module-switch-row" for="moduleGlucoseToggle">
+                    <span class="module-switch-icon">🩸</span>
+                    <span class="module-switch-text">
+                        <b>血糖记录</b>
+                        <small>合并糖尿病/血糖问题时开启</small>
+                    </span>
+                    <input type="checkbox" id="moduleGlucoseToggle" class="module-switch-input" inputmode="none">
+                    <span class="module-switch-track"><span class="module-switch-thumb"></span></span>
+                </label>
+            </div>
             <div class="card">
                 <h2 class="card-title">任务管理</h2>
                 <div id="taskDueBanner" class="task-due-banner hidden"></div>
@@ -560,6 +662,12 @@
             </svg>
             <span>血压</span>
         </button>
+        <button class="nav-btn module-glucose hidden" data-tab="glucose" id="navGlucose">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                <path d="M12 2c-3.9 0-7 3.58-7 8 0 4.5 4.4 9.53 6.28 11.6.43.47 1.02.47 1.45 0C14.6 19.53 19 14.5 19 10c0-4.42-3.1-8-7-8zm0 2.08c2.76 0 5 2.5 5 5.92 0 2.48-1.77 5.28-3.42 7.15L12 19.42l-1.58-2.27C8.77 15.28 7 12.48 7 10c0-3.42 2.24-5.92 5-5.92zM11 5h2v2.2l1.6.9-1 1.73L12 9.15l-1.6.68-1-1.73L11 7.2V5z"/>
+            </svg>
+            <span>血糖</span>
+        </button>
         <button class="nav-btn" data-tab="foods">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
                 <path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/>
@@ -582,6 +690,7 @@
     <script src="js/foods-update.js" defer></script>
     <script src="js/tasks.js" defer></script>
     <script src="js/blood-pressure.js" defer></script>
+    <script src="js/blood-glucose.js" defer></script>
     <script src="js/metrics.js" defer></script>
     <script src="js/records.js" defer></script>
     <script src="js/stats.js" defer></script>
