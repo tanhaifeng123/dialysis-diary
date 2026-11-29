@@ -80,6 +80,9 @@ var App = {
         StatsManager.init();
         MetricsManager.init();
         BpManager.init();
+        GlucoseManager.init();
+        // 可选功能模块显隐（根据开关状态显示/隐藏导航按钮与页面）
+        if (typeof ModuleManager !== 'undefined') ModuleManager.init();
         if (typeof Backup !== 'undefined') Backup.init();
 
         // 初始渲染食物
@@ -143,6 +146,10 @@ var App = {
                 // 血压页：刷新图表（canvas 需要可见后才有正确尺寸）
                 if (tabName === 'bp') {
                     setTimeout(() => BpManager.refresh(), 100);
+                }
+                // 血糖页：刷新图表（canvas 需要可见后才有正确尺寸）
+                if (tabName === 'glucose') {
+                    setTimeout(() => GlucoseManager.refresh(), 100);
                 }
             });
         });
