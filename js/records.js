@@ -608,7 +608,7 @@ var RecordManager = {
         var self = this;
         var postDisplay = r.postWeight ? (r.postWeight + ' kg') : '<span class="data-pending">待填</span>';
 
-        // 净脱：透前 - 透后（需两者都有）
+        // 实际脱水：透前 - 透后（需两者都有）
         var netDisplay = (r.postWeight && r.preWeight)
             ? (Math.round((r.preWeight - r.postWeight) * 100) / 100).toFixed(2) + ' kg'
             : '<span class="data-pending">—</span>';
@@ -682,7 +682,7 @@ var RecordManager = {
                     '<span class="record-data-value uf">' + ufDisplay + '</span>' +
                 '</div>' +
                 '<div class="record-data-item">' +
-                    '<span class="record-data-label">净脱</span>' +
+                    '<span class="record-data-label">实际脱水</span>' +
                     '<span class="record-data-value">' + netDisplay + '</span>' +
                 '</div>' +
             '</div>' +
