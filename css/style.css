@@ -2585,6 +2585,144 @@ body {
     word-break: break-word;
 }
 
+/* ===== 血糖记录模块（复用血压样式 + 血糖专属） ===== */
+/* 分级色：左侧边框 + 数值强调 */
+.bp-summary-latest.gl-low    { border-left-color: #1565C0; }
+.bp-summary-latest.gl-normal { border-left-color: #43A047; }
+.bp-summary-latest.gl-high1  { border-left-color: #FB8C00; }
+.bp-summary-latest.gl-high2  { border-left-color: #F4511E; }
+.bp-summary-latest.gl-high3  { border-left-color: #E53935; }
+.bp-summary-latest.gl-low    .bp-summary-val b { color: #1565C0; }
+.bp-summary-latest.gl-normal .bp-summary-val b { color: #2E7D32; }
+.bp-summary-latest.gl-high1  .bp-summary-val b { color: #EF6C00; }
+.bp-summary-latest.gl-high2  .bp-summary-val b { color: #E64A19; }
+.bp-summary-latest.gl-high3  .bp-summary-val b { color: #C62828; }
+.gl-low-text    { color: #1565C0; }
+.gl-normal-text { color: #2E7D32; }
+.gl-high1-text  { color: #EF6C00; }
+.gl-high2-text  { color: #E64A19; }
+.gl-high3-text  { color: #C62828; }
+/* 分级小标签 */
+.bp-level-tag.gl-low    { color: #1565C0; background: rgba(33,150,243,0.12); }
+.bp-level-tag.gl-normal { color: #2E7D32; background: rgba(67,160,71,0.12); }
+.bp-level-tag.gl-high1  { color: #EF6C00; background: rgba(251,140,0,0.14); }
+.bp-level-tag.gl-high2  { color: #E64A19; background: rgba(244,81,30,0.13); }
+.bp-level-tag.gl-high3  { color: #C62828; background: rgba(229,57,53,0.13); }
+/* 测量时点标签 */
+.gl-summary-timing,
+.gl-timing-tag {
+    font-size: 11px;
+    color: #7B1FA2;
+    background: rgba(142,36,170,0.09);
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.gl-timing-tag { margin-left: 2px; }
+/* 透析日标签 */
+.gl-diax-tag {
+    font-size: 11px;
+    color: #00838F;
+    background: rgba(0,150,136,0.12);
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    font-weight: 600;
+}
+/* 列表数值对齐 */
+.gl-item-val { min-width: 76px; }
+/* 时点下拉框（与输入项同款） */
+.gl-select {
+    font-family: inherit;
+    font-size: 16px;
+    padding: 9px 10px;
+    border: 1px solid #E0E0E0;
+    border-radius: 8px;
+    background: #FAFBFC;
+    width: 100%;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+    color: var(--text);
+}
+.gl-select:focus { border-color: var(--primary); background: #fff; outline: none; }
+/* 透析日勾选行 */
+.gl-check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    padding: 2px 0;
+    cursor: pointer;
+}
+.gl-check-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    margin: 0;
+}
+
+/* ===== 功能模块开关（任务页顶部） ===== */
+.module-switch-card { padding: 12px 14px 14px; }
+.module-switch-card .card-title { margin-bottom: 4px; }
+.module-switch-hint {
+    font-size: 12px;
+    color: var(--text-light);
+    margin: 0 0 10px;
+    line-height: 1.5;
+}
+.module-switch-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #F5F8FB;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.module-switch-icon { font-size: 22px; line-height: 1; }
+.module-switch-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+.module-switch-text b { font-size: 14px; color: var(--text); }
+.module-switch-text small { font-size: 11px; color: var(--text-light); }
+/* 隐藏原生 checkbox，用自定义轨道 */
+.module-switch-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+.module-switch-track {
+    position: relative;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 26px;
+    border-radius: 999px;
+    background: #C7CDD4;
+    transition: background .2s;
+}
+.module-switch-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.25);
+    transition: transform .2s;
+}
+.module-switch-input:checked + .module-switch-track { background: var(--primary, #1976D2); }
+.module-switch-input:checked + .module-switch-track .module-switch-thumb { transform: translateX(18px); }
+
 /* ===== 授权激活（一码一设备） ===== */
 .act-overlay {
     position: fixed;
