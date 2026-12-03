@@ -29,9 +29,8 @@
 html {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: rgba(25, 118, 210, 0.08);
-    /* 禁止双指缩放，页面始终适配手机屏幕宽度 */
-    touch-action: pan-y;
-    -ms-touch-action: pan-y;
+    /* iOS 主屏幕 PWA 中，根元素上的 touch-action 会阻止输入框唤起键盘，
+       故不在根元素设置 touch-action（缩放已由 viewport 的 user-scalable=no 控制） */
     /* 注意：这里绝不能写 overflow-x: hidden。
        一旦 html/body 出现 overflow-x: hidden，浏览器会把根滚动容器换成 body，
        顶部标题栏和折叠头的 position: sticky 会整体失效（上滑后标题被页面上滚带走）。
@@ -56,7 +55,12 @@ body {
     /* 允许触摸纵向滚动，禁止横向拖动与缩放 */
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: none;
-    touch-action: pan-y;
+}
+
+/* iOS 主屏幕 PWA：输入框必须显式允许原生触摸行为，否则键盘不弹出 */
+input, textarea, select {
+    touch-action: auto !important;
+    -webkit-touch-action: auto !important;
 }
 
 /* ===== 顶部标题栏 ===== */
