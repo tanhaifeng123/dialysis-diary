@@ -3250,3 +3250,58 @@ body {
         overflow: hidden;
     }
 }
+
+
+/* ========== 超滤量微调（方向 + 数字 + 快捷） ========== */
+.uf-adjust-row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+}
+.uf-adjust-dir {
+    display: flex;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-secondary, #f5f7fa);
+}
+.uf-dir-btn {
+    border: none;
+    background: transparent;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-light);
+    cursor: pointer;
+}
+.uf-dir-btn.active {
+    background: var(--primary);
+    color: #fff;
+}
+.uf-adjust-row input {
+    flex: 1;
+    min-width: 0;
+}
+.uf-adjust-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+.uf-chip {
+    border: 1px solid var(--border);
+    background: var(--bg-secondary, #f5f7fa);
+    border-radius: 16px;
+    padding: 6px 14px;
+    font-size: 14px;
+    color: var(--text-main, #333);
+    cursor: pointer;
+}
+.uf-chip:active {
+    background: var(--primary);
+    color: #fff;
+}
+.uf-chip-clear {
+    color: var(--text-light);
+}
