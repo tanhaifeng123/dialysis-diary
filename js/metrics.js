@@ -1,4 +1,4 @@
-// ========== 化验指标模块（血红蛋白/白蛋白/电解质/PTH） ==========
+// ========== 化验指标模块（血红蛋白/白蛋白/电解质/PTH/心衰BNP） ==========
 
 var MetricsManager = {
     STORAGE_KEY: 'dialysis_metrics',
@@ -13,7 +13,8 @@ var MetricsManager = {
         { key: 'na',   name: '血钠',    short: 'Na',   unit: 'mmol/L', min: 135,  max: 145 },
         { key: 'ca',   name: '血钙',    short: 'Ca',   unit: 'mmol/L', min: 2.1,  max: 2.5 },
         { key: 'p',    name: '血磷',    short: 'P',    unit: 'mmol/L', min: 1.13, max: 1.78 },
-        { key: 'pth',  name: '甲状旁腺激素', short: 'PTH', unit: 'pg/mL', min: 150, max: 300 }
+        { key: 'pth',  name: '甲状旁腺激素', short: 'PTH', unit: 'pg/mL', min: 150, max: 300 },
+        { key: 'bnp',  name: 'BNP（心衰）', short: 'BNP', unit: 'pg/mL', min: null, max: 100 }
     ],
 
     // 初始化
