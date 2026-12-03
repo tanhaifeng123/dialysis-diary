@@ -218,6 +218,38 @@ var RecordManager = {
         return String(ml).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     },
 
+    // 读取微调值：符号由「加/减」按钮决定，输入框只填数字（手机数字键盘无负号）
+    getUfAdjust() {
+        var el = document.getElementById('ufAdjustInput');
+        if (!el) return 0;
+        var v = parseFloat(el.value) || 0;
+        if (!v) return 0;
+        return el.dataset.sign === '-' ? -v : v;
+    },
+
+    // 设置微调值（编辑回填 / 快捷chip）
+    setUfAdjust(v) {
+        var el = document.getElementById('ufAdjustInput');
+        if (!el) return;
+        v = parseFloat(v) || 0;
+        el.value = v === 0 ? '' : Math.abs(v);
+        el.dataset.sign = v < 0 ? '-' : '+';
+        this.syncAdjustDir();
+        this.updateUfDisplay();
+    },
+
+    // 同步加/减按钮高亮
+    syncAdjustDir() {
+        var el = document.getElementById('ufAdjustInput');
+        if (!el) return;
+        var sign = el.dataset.sign === '-' ? '-' : '+';
+        var dir = document.getElementById('ufAdjustDir');
+        if (!dir) return;
+        dir.querySelectorAll('.uf-dir-btn').forEach(function(b) {
+            b.classList.toggle('active', b.dataset.sign === sign);
+        });
+    },
+
     // 更新表单中的超滤量实时显示
     updateUfDisplay() {
         var box = document.getElementById('ufAutoBox');
@@ -231,8 +263,7 @@ var RecordManager = {
         var cwEl = document.getElementById('clothesWeight');
         var clothesWeight = cwEl ? (parseFloat(cwEl.value) || 0) : 0;
         // 手动微调：回血盐水等，在自动计算基础上加/减 (mL)
-        var adjEl = document.getElementById('ufAdjustInput');
-        var ufAdj = adjEl ? (parseFloat(adjEl.value) || 0) : 0;
+        var ufAdj = this.getUfAdjust();
 
         // 清空状态样式
         valEl.className = 'uf-value';
@@ -466,7 +497,7 @@ var RecordManager = {
         document.getElementById('preWeight').value = record.preWeight;
         document.getElementById('clothesWeight').value = record.clothesWeight || '';
         document.getElementById('postWeight').value = record.postWeight || '';
-        document.getElementById('ufAdjustInput').value = (record.ufAdjust && record.ufAdjust !== 0) ? record.ufAdjust : '';
+        this.setUfAdjust(record.ufAdjust || 0);
 
         // 症状回填
         this.setSelectedSymptoms(record.symptoms || []);
@@ -507,6 +538,8 @@ var RecordManager = {
         this.editingId = null;
         var form = document.getElementById('recordForm');
         form.reset();
+        document.getElementById('ufAdjustInput').dataset.sign = '+';
+        this.syncAdjustDir();
         this.setDefaultDate();
         this.clearSymptoms();
         this.updateUfDisplay();
@@ -728,8 +761,7 @@ var RecordManager = {
             var cwVal = parseFloat(document.getElementById('clothesWeight').value) || 0;
             // 超滤量：自动计算（透前 - 衣服 - 干体重）+ 手动微调（回血盐水等），存 kg，展示时转 mL
             var ufKg = self.calcUltrafiltration(preWeight, cwVal);
-            var adjEl = document.getElementById('ufAdjustInput');
-            var ufAdj = adjEl ? (parseFloat(adjEl.value) || 0) : 0;
+            var ufAdj = self.getUfAdjust();
             var ufKgFinal = (ufKg === null || ufKg === undefined) ? null : (ufKg + ufAdj / 1000);
 
             if (self.editingId) {
@@ -769,6 +801,8 @@ var RecordManager = {
                 };
                 self.add(record);
                 form.reset();
+                document.getElementById('ufAdjustInput').dataset.sign = '+';
+                self.syncAdjustDir();
                 self.setDefaultDate();
                 self.clearSymptoms();
                 self.updateUfDisplay();
@@ -802,6 +836,30 @@ var RecordManager = {
         // 干体重修改按钮
         document.getElementById('editDryWeightBtn').addEventListener('click', function() {
             self.editDryWeight();
+        });
+
+        // 微调：加/减方向切换
+        var dirBox = document.getElementById('ufAdjustDir');
+        if (dirBox) {
+            dirBox.querySelectorAll('.uf-dir-btn').forEach(function(b) {
+                b.addEventListener('click', function() {
+                    var el = document.getElementById('ufAdjustInput');
+                    el.dataset.sign = b.dataset.sign;
+                    self.syncAdjustDir();
+                    self.updateUfDisplay();
+                });
+            });
+        }
+        // 微调：常见量快捷键（回血盐水一般 200/300）
+        document.querySelectorAll('.uf-chip').forEach(function(chip) {
+            chip.addEventListener('click', function() {
+                var v = parseFloat(chip.dataset.v);
+                if (!v) {
+                    self.setUfAdjust(0);  // 清除
+                } else {
+                    self.setUfAdjust(v);
+                }
+            });
         });
 
         // 透前体重输入时实时计算涨水率 + 超滤量
