@@ -181,7 +181,7 @@ var RecordManager = {
         display.classList.add('hidden');
         var input = document.getElementById('dryWeight');
         input.value = this.dryWeight || '';
-        input.focus();
+        try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
     },
 
     // 计算涨水率：实际透前体重 = 透前体重 - 衣服重量
@@ -879,15 +879,8 @@ var RecordManager = {
             self.updateUfDisplay();
         });
 
-        // 输入框聚焦时自动滚动到可见位置（移动端键盘弹起时不遮挡）
-        var formInputs = document.querySelectorAll('#recordForm input, #recordForm select, #recordForm textarea');
-        formInputs.forEach(function(el) {
-            el.addEventListener('focus', function() {
-                setTimeout(function() {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }, 300);
-            });
-        });
+        // 注意：不要在 focus 里强制 scrollIntoView —— 移动端键盘弹起时会造成页面跳动，
+        // iOS 原生本就会自动把聚焦的输入框滚动到可见位置
 
         // 导出给医生
         var exportBtn = document.getElementById('exportBtn');
