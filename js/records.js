@@ -230,6 +230,9 @@ var RecordManager = {
         var preWeight = parseFloat(preRaw);
         var cwEl = document.getElementById('clothesWeight');
         var clothesWeight = cwEl ? (parseFloat(cwEl.value) || 0) : 0;
+        // 手动微调：回血盐水等，在自动计算基础上加/减 (mL)
+        var adjEl = document.getElementById('ufAdjustInput');
+        var ufAdj = adjEl ? (parseFloat(adjEl.value) || 0) : 0;
 
         // 清空状态样式
         valEl.className = 'uf-value';
@@ -256,29 +259,36 @@ var RecordManager = {
             valEl.textContent = '—';
             return;
         }
-        var ml = this.ufToMl(kg);
+        var baseMl = this.ufToMl(kg);
+        var finalMl = baseMl + ufAdj;
+        var adjTxt = ufAdj > 0 ? ('（含回血冲盐水等 +' + ufAdj + ' mL）') : (ufAdj < 0 ? ('（含手动调整 ' + ufAdj + ' mL）') : '');
 
-        if (ml < 0) {
+        if (baseMl < 0 && ufAdj === 0) {
             // 透前体重低于干体重：未涨水，提示但不显示负数
             valEl.textContent = '0';
             if (hintEl) {
-                hintEl.textContent = '透前实际体重比干体重低 ' + Math.abs(ml) + ' mL，无超滤需求';
+                hintEl.textContent = '透前实际体重比干体重低 ' + Math.abs(baseMl) + ' mL，无超滤需求';
                 hintEl.className = 'uf-hint uf-hint-warn';
             }
             return;
         }
 
-        valEl.textContent = this.formatUfMl(ml);
-        if (ml === 0) {
+        // 显示：有调整时展示「自动值 ± 调整 = 最终值」，方便和机器设定核对
+        if (ufAdj !== 0) {
+            valEl.textContent = this.formatUfMl(baseMl) + (ufAdj > 0 ? ' + ' : ' − ') + this.formatUfMl(Math.abs(ufAdj)) + ' = ' + this.formatUfMl(finalMl);
+        } else {
+            valEl.textContent = this.formatUfMl(finalMl);
+        }
+        if (finalMl === 0) {
             valEl.className = 'uf-value uf-value-normal';
-            if (hintEl) { hintEl.textContent = '已达到干体重'; hintEl.className = 'uf-hint uf-hint-ok'; }
+            if (hintEl) { hintEl.textContent = '已达到干体重' + adjTxt; hintEl.className = 'uf-hint uf-hint-ok'; }
         } else {
             var pct = (kg / this.dryWeight) * 100;
             var level = pct < 3 ? 'normal' : (pct < 5 ? 'warning' : 'danger');
             valEl.className = 'uf-value uf-value-' + level;
             if (hintEl) {
                 var txt = pct < 3 ? '正常范围' : (pct < 5 ? '偏高，注意控制饮水' : '过高，建议联系医生');
-                hintEl.textContent = '相当于干体重的 ' + (Math.round(pct * 10) / 10) + '%（' + txt + '）';
+                hintEl.textContent = '相当于干体重的 ' + (Math.round(pct * 10) / 10) + '%（' + txt + '）' + adjTxt;
                 hintEl.className = 'uf-hint uf-hint-' + level;
             }
         }
@@ -456,6 +466,7 @@ var RecordManager = {
         document.getElementById('preWeight').value = record.preWeight;
         document.getElementById('clothesWeight').value = record.clothesWeight || '';
         document.getElementById('postWeight').value = record.postWeight || '';
+        document.getElementById('ufAdjustInput').value = (record.ufAdjust && record.ufAdjust !== 0) ? record.ufAdjust : '';
 
         // 症状回填
         this.setSelectedSymptoms(record.symptoms || []);
@@ -657,6 +668,10 @@ var RecordManager = {
             // 历史记录以「升」展示，保留两位小数
             ufDisplay = (Math.round(ufKg * 100) / 100).toFixed(2) + ' L';
         }
+        // 有手动微调时标注（如回血冲盐水 +300）
+        if (r.ufAdjust && r.ufAdjust !== 0 && ufKg !== null && ufKg !== undefined) {
+            ufDisplay += ' <span style="font-size:11px;color:var(--text-light)">含' + (r.ufAdjust > 0 ? '+' : '') + r.ufAdjust + 'mL调整</span>';
+        }
 
         return '<div class="record-item">' +
             '<div class="record-item-actions">' +
@@ -711,8 +726,11 @@ var RecordManager = {
             // 收集症状
             var symptoms = self.getSelectedSymptoms();
             var cwVal = parseFloat(document.getElementById('clothesWeight').value) || 0;
-            // 超滤量：自动计算（透前 - 衣服 - 干体重），存 kg，展示时转 mL
+            // 超滤量：自动计算（透前 - 衣服 - 干体重）+ 手动微调（回血盐水等），存 kg，展示时转 mL
             var ufKg = self.calcUltrafiltration(preWeight, cwVal);
+            var adjEl = document.getElementById('ufAdjustInput');
+            var ufAdj = adjEl ? (parseFloat(adjEl.value) || 0) : 0;
+            var ufKgFinal = (ufKg === null || ufKg === undefined) ? null : (ufKg + ufAdj / 1000);
 
             if (self.editingId) {
                 // 编辑模式：更新记录
@@ -723,7 +741,8 @@ var RecordManager = {
                     preWeight: preWeight,
                     clothesWeight: cwVal,
                     postWeight: postWeight,
-                    ultrafiltration: ufKg,
+                    ultrafiltration: ufKgFinal,
+                    ufAdjust: ufAdj,
                     symptoms: symptoms,
                     notes: document.getElementById('notes').value.trim(),
                     gainRate: self.calcGainRate(preWeight, cwVal),
@@ -741,7 +760,8 @@ var RecordManager = {
                     preWeight: preWeight,
                     clothesWeight: cwVal,
                     postWeight: postWeight,
-                    ultrafiltration: ufKg,
+                    ultrafiltration: ufKgFinal,
+                    ufAdjust: ufAdj,
                     symptoms: symptoms,
                     notes: document.getElementById('notes').value.trim(),
                     gainRate: self.calcGainRate(preWeight, cwVal),
@@ -791,6 +811,9 @@ var RecordManager = {
         });
 
         // 衣服重量输入时实时重算涨水率 + 超滤量
+        document.getElementById('ufAdjustInput').addEventListener('input', function() {
+            self.updateUfDisplay();
+        });
         document.getElementById('clothesWeight').addEventListener('input', function() {
             self.updateGainRateHint();
             self.updateUfDisplay();
