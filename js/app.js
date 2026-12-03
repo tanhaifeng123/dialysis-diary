@@ -787,10 +787,17 @@ function fixIOSKeyboard() {
     }, true);
 
     // 点击空白区域时，让当前输入框失焦（收起键盘）
+    // 只 blur「本次点击之前就已经聚焦」的输入框（真正的点空白收键盘场景）。
+    // 若本次点击（如点编辑按钮）刚程序化 focus 了输入框，绝不能立即 blur，
+    // 否则键盘刚弹出就被收起 —— 表现为「编辑的地方键盘调不出来」。
+    var activeAtPointerDown = null;
+    document.addEventListener('pointerdown', function() {
+        activeAtPointerDown = document.activeElement;
+    }, true);
     document.addEventListener('click', function(e) {
         if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'SELECT') {
             var active = document.activeElement;
-            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA') && active === activeAtPointerDown) {
                 active.blur();
             }
         }
