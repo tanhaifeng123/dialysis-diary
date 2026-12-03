@@ -278,6 +278,14 @@
                                 <input type="number" id="metric_pth" step="0.01" min="5" max="3000" placeholder="目标 150-300" inputmode="decimal" enterkeyhint="done">
                             </div>
                         </div>
+
+                        <p class="metric-group-label">心功能</p>
+                        <div class="metric-input-grid">
+                            <div class="metric-field">
+                                <label for="metric_bnp">BNP（心衰指标） <small>pg/mL</small></label>
+                                <input type="number" id="metric_bnp" step="0.01" min="0" max="50000" placeholder="目标 ≤100，升高提示心衰/容量负荷过重" inputmode="decimal" enterkeyhint="done">
+                            </div>
+                        </div>
                         <button type="submit" class="btn-primary">保存指标</button>
                         <button type="button" id="cancelMetricEditBtn" class="btn-cancel hidden">取消编辑</button>
                     </form>
