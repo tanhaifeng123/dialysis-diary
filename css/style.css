@@ -3305,3 +3305,10 @@ body {
 .uf-chip-clear {
     color: var(--text-light);
 }
+
+.uf-adj-badge {
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--text-light);
+}
