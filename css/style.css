@@ -604,11 +604,10 @@ body {
 
 /* 记录卡片操作按钮组 */
 .record-item-actions {
-    position: absolute;
-    top: 12px;
-    right: 12px;
     display: flex;
     gap: 6px;
+    flex-shrink: 0;
+    margin-left: auto;
 }
 
 .record-item-delete {
@@ -642,11 +641,17 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
 .record-item-date {
     font-weight: 600;
     font-size: 15px;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.4;
+    word-break: break-word;
 }
 
 .date-type-badge {
@@ -1521,6 +1526,7 @@ body {
 }
 
 .pending-badge {
+    flex-shrink: 0;
     display: inline-block;
     font-size: 10px;
     padding: 1px 6px;
