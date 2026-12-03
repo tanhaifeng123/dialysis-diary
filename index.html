@@ -118,8 +118,22 @@
                         </div>
                         <p class="uf-hint" id="ufHint"></p>
                         <div class="form-row">
-                            <label for="ufAdjustInput">超滤量微调 (mL) <small style="font-weight:400;color:var(--text-light)">选填，回血冲盐水等在自动计算基础上加/减，如 300 或 -200</small></label>
-                            <input type="number" id="ufAdjustInput" step="10" placeholder="如 300（回血冲管盐水）" inputmode="decimal">
+                            <label>超滤量微调 (mL) <small style="font-weight:400;color:var(--text-light)">选填，回血冲盐水等在自动计算基础上加/减</small></label>
+                            <div class="uf-adjust-row">
+                                <div class="uf-adjust-dir" id="ufAdjustDir">
+                                    <button type="button" class="uf-dir-btn active" data-sign="+" aria-label="增加">加 ＋</button>
+                                    <button type="button" class="uf-dir-btn" data-sign="-" aria-label="减少">减 −</button>
+                                </div>
+                                <input type="number" id="ufAdjustInput" step="10" min="0" placeholder="只填数字，如 300" inputmode="numeric">
+                            </div>
+                            <div class="uf-adjust-chips">
+                                <button type="button" class="uf-chip" data-v="100">+100</button>
+                                <button type="button" class="uf-chip" data-v="200">+200</button>
+                                <button type="button" class="uf-chip" data-v="300">+300</button>
+                                <button type="button" class="uf-chip" data-v="-100">−100</button>
+                                <button type="button" class="uf-chip" data-v="-200">−200</button>
+                                <button type="button" class="uf-chip uf-chip-clear" data-v="0">清除</button>
+                            </div>
                         </div>
                         <div class="form-row">
                             <label for="postWeight">透后体重 (kg) <small style="font-weight:400;color:var(--text-light)">选填，下机后补填</small></label>
