@@ -702,8 +702,10 @@ var RecordManager = {
             ufDisplay = (Math.round(ufKg * 100) / 100).toFixed(2) + ' L';
         }
         // 有手动微调时标注（如回血冲盐水 +300）
+        // 微调标注：小字显示在超滤量数字正下方
+        var ufAdjBadge = '';
         if (r.ufAdjust && r.ufAdjust !== 0 && ufKg !== null && ufKg !== undefined) {
-            ufDisplay += ' <span style="font-size:11px;color:var(--text-light)">含' + (r.ufAdjust > 0 ? '+' : '') + r.ufAdjust + 'mL调整</span>';
+            ufAdjBadge = '<span class="uf-adj-badge">含' + (r.ufAdjust > 0 ? '+' : '') + r.ufAdjust + 'mL调整</span>';
         }
 
         return '<div class="record-item">' +
@@ -727,7 +729,7 @@ var RecordManager = {
                 '</div>' +
                 '<div class="record-data-item">' +
                     '<span class="record-data-label">超滤量</span>' +
-                    '<span class="record-data-value uf">' + ufDisplay + '</span>' +
+                    '<span class="record-data-value uf">' + ufDisplay + '</span>' + ufAdjBadge +
                 '</div>' +
                 '<div class="record-data-item">' +
                     '<span class="record-data-label">实际脱水</span>' +
