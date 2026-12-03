@@ -233,9 +233,9 @@ var App = {
             pr: '仅供参考，具体以实际食物蛋白含量为准'
         };
         var sources = {
-            k: '数据来源：《中国食物成分表·标准版（第6版）》+ 武汉第三医院/复旦中山医院透析患者饮食指南',
-            p: '数据来源：《中国食物成分表·标准版（第6版）》、USDA FoodData Central 及医院卫教资料；数值为每100g可食部近似值，因品种、产地、加工方式而异',
-            pr: '数据来源：《中国食物成分表·标准版（第6版）》、USDA FoodData Central；磷/蛋白比参照 KDOQI 透析营养指南及医院卫教资料；数值为每100g可食部近似值'
+            k: '数据来源：《中国食物成分表·标准版（第6版）》中国疾控中心官方平台（2026-12 全库逐条核对）；个别无官方数据条目取自医院透析卫教资料',
+            p: '数据来源：《中国食物成分表·标准版（第6版）》官方平台逐条核对（2026-12）；进口食品取 USDA FoodData Central、品牌饮料取产品营养标签；数值为每100g可食部，因品种产地加工而异',
+            pr: '数据来源：《中国食物成分表·标准版（第6版）》官方平台逐条核对（2026-12）、USDA FoodData Central；磷/蛋白比参照 KDOQI 透析营养指南；数值为每100g可食部'
         };
         document.getElementById('foodCardTitle').textContent = titles[m] || titles.k;
         document.getElementById('foodIntro').innerHTML = intros[m] || intros.k;
