@@ -118,6 +118,10 @@
                         </div>
                         <p class="uf-hint" id="ufHint"></p>
                         <div class="form-row">
+                            <label for="ufAdjustInput">超滤量微调 (mL) <small style="font-weight:400;color:var(--text-light)">选填，回血冲盐水等在自动计算基础上加/减，如 300 或 -200</small></label>
+                            <input type="number" id="ufAdjustInput" step="10" placeholder="如 300（回血冲管盐水）" inputmode="decimal">
+                        </div>
+                        <div class="form-row">
                             <label for="postWeight">透后体重 (kg) <small style="font-weight:400;color:var(--text-light)">选填，下机后补填</small></label>
                             <input type="number" id="postWeight" step="0.1" min="20" max="200" placeholder="下机后填写" inputmode="decimal" enterkeyhint="next">
                         </div>
