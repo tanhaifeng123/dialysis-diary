@@ -458,6 +458,16 @@ var ModuleManager = {
             onEnable: function() {
                 if (typeof GlucoseManager !== 'undefined') GlucoseManager.refresh();
             }
+        },
+        finance: {
+            toggleId: 'moduleFinanceToggle',
+            // 无独立导航：记账卡片内嵌在任务页，避免底部导航拥挤
+            navId: null,
+            pageId: 'financeCard',
+            storageKey: 'dialysis_module_finance',
+            onEnable: function() {
+                if (typeof FinanceManager !== 'undefined') FinanceManager.refresh();
+            }
         }
     },
 
