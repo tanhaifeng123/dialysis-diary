@@ -3,7 +3,7 @@
  * - 导出：把全部 localStorage 数据打包成 JSON 文件下载
  * - 恢复：读取备份文件，覆盖写回本地数据并刷新页面
  *
- * 覆盖的键：透析记录、干体重、指标、首次透析日期、任务、血压、血糖、食物分类顺序、功能模块开关
+ * 覆盖的键：透析记录、干体重、指标、首次透析日期、任务、血压、血糖、费用、食物分类顺序、功能模块开关
  */
 var Backup = {
     // 需要备份的数据键
@@ -16,6 +16,8 @@ var Backup = {
         'dialysis_bp',
         'dialysis_glucose',
         'dialysis_module_glucose',
+        'dialysis_fees',
+        'dialysis_module_finance',
         'food_cat_order'
     ],
 
@@ -52,7 +54,7 @@ var Backup = {
     // ===== 导出 =====
     exportAll() {
         var data = {};
-        var summary = { records: 0, bp: 0, glucose: 0, tasks: 0, metrics: 0 };
+        var summary = { records: 0, bp: 0, glucose: 0, tasks: 0, metrics: 0, fees: 0 };
 
         this.DATA_KEYS.forEach(k => {
             var v = localStorage.getItem(k);
@@ -77,6 +79,10 @@ var Backup = {
         try {
             var gls = JSON.parse(localStorage.getItem('dialysis_glucose') || '[]');
             summary.glucose = Array.isArray(gls) ? gls.length : 0;
+        } catch (e) {}
+        try {
+            var fes = JSON.parse(localStorage.getItem('dialysis_fees') || '[]');
+            summary.fees = Array.isArray(fes) ? fes.length : 0;
         } catch (e) {}
 
         var payload = {
@@ -107,7 +113,7 @@ var Backup = {
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 3000);
 
-        this.setStatus('✅ 已导出：记录 ' + summary.records + ' 条、血压 ' + summary.bp + ' 条、血糖 ' + summary.glucose + ' 条、任务 ' + summary.tasks + ' 条', false);
+        this.setStatus('✅ 已导出：记录 ' + summary.records + ' 条、血压 ' + summary.bp + ' 条、血糖 ' + summary.glucose + ' 条、任务 ' + summary.tasks + ' 条、费用 ' + summary.fees + ' 条', false);
     },
 
     // ===== 恢复 =====
