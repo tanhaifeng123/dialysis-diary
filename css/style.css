@@ -3381,6 +3381,7 @@ input, textarea, select {
 .finance-form-row .finance-note { flex: 1; }
 .finance-form-row .btn-primary {
     flex: 0 0 auto;
+    width: auto; /* 覆盖全局 .btn-primary 的 width:100%，否则按钮撑满整行把备注框挤没 */
     padding: 12px 18px;
     border: none;
     border-radius: var(--radius-sm);
