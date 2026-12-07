@@ -8,14 +8,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="透析日记">
-    <link rel="manifest" href="manifest.json?v=95">
+    <link rel="manifest" href="manifest.json?v=96">
     <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
     <title>血液透析日记</title>
-    <link rel="stylesheet" href="css/style.css?v=95">
-    <script src="js/chart.umd.min.js?v=95" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=96">
+    <script src="js/chart.umd.min.js?v=96" defer></script>
 </head>
 <body>
     <!-- 授权激活（一码一设备） -->
@@ -645,6 +645,45 @@
                     <input type="checkbox" id="moduleGlucoseToggle" class="module-switch-input" inputmode="none">
                     <span class="module-switch-track"><span class="module-switch-thumb"></span></span>
                 </label>
+                <label class="module-switch-row" for="moduleFinanceToggle">
+                    <span class="module-switch-icon">💰</span>
+                    <span class="module-switch-text">
+                        <b>费用记账</b>
+                        <small>记录每次透析费用，自动统计每月/每年支出</small>
+                    </span>
+                    <input type="checkbox" id="moduleFinanceToggle" class="module-switch-input" inputmode="none">
+                    <span class="module-switch-track"><span class="module-switch-thumb"></span></span>
+                </label>
+            </div>
+            <!-- 费用记账卡片（默认隐藏，开启「费用记账」开关后显示） -->
+            <div class="card finance-card" id="financeCard" style="display:none">
+                <h2 class="card-title">💰 费用记账</h2>
+                <div class="finance-summary">
+                    <div class="finance-summary-item">
+                        <span class="finance-summary-label">本月支出</span>
+                        <strong class="finance-summary-value" id="feeMonthTotal">¥0</strong>
+                        <small class="finance-summary-sub" id="feeMonthSub">—</small>
+                    </div>
+                    <div class="finance-summary-item">
+                        <span class="finance-summary-label">本年支出</span>
+                        <strong class="finance-summary-value" id="feeYearTotal">¥0</strong>
+                        <small class="finance-summary-sub" id="feeYearSub">—</small>
+                    </div>
+                </div>
+                <form id="feeForm" class="finance-form">
+                    <div class="finance-form-row">
+                        <input type="date" id="feeDate" class="finance-date" aria-label="透析日期">
+                        <input type="number" id="feeAmount" class="finance-amount" step="0.01" min="0" placeholder="金额（元）" inputmode="decimal" aria-label="费用金额">
+                    </div>
+                    <div class="finance-form-row">
+                        <input type="text" id="feeNote" class="finance-note" placeholder="备注（可选，如：透析费/药费）" maxlength="30" inputmode="text">
+                        <button type="submit" class="btn-primary" id="feeSubmitBtn">记一笔</button>
+                        <button type="button" class="btn-cancel hidden" id="feeCancelEdit">取消</button>
+                    </div>
+                </form>
+                <div id="feeList" class="fee-list">
+                    <p class="empty-hint">暂无费用记录，点上方「记一笔」开始</p>
+                </div>
             </div>
             <div class="card">
                 <h2 class="card-title">任务管理</h2>
@@ -712,17 +751,18 @@
     <!-- Toast 提示 -->
     <div id="toast" class="toast"></div>
 
-    <script src="js/foods.js?v=95" defer></script>
-    <script src="js/foods-extra.js?v=95" defer></script>
-    <script src="js/foods-update.js?v=95" defer></script>
-    <script src="js/tasks.js?v=95" defer></script>
-    <script src="js/blood-pressure.js?v=95" defer></script>
-    <script src="js/blood-glucose.js?v=95" defer></script>
-    <script src="js/metrics.js?v=95" defer></script>
-    <script src="js/records.js?v=95" defer></script>
-    <script src="js/stats.js?v=95" defer></script>
-    <script src="js/backup.js?v=95" defer></script>
-    <script src="js/activation.js?v=95" defer></script>
-    <script src="js/app.js?v=95" defer></script>
+    <script src="js/foods.js?v=96" defer></script>
+    <script src="js/foods-extra.js?v=96" defer></script>
+    <script src="js/foods-update.js?v=96" defer></script>
+    <script src="js/finance.js?v=96" defer></script>
+    <script src="js/tasks.js?v=96" defer></script>
+    <script src="js/blood-pressure.js?v=96" defer></script>
+    <script src="js/blood-glucose.js?v=96" defer></script>
+    <script src="js/metrics.js?v=96" defer></script>
+    <script src="js/records.js?v=96" defer></script>
+    <script src="js/stats.js?v=96" defer></script>
+    <script src="js/backup.js?v=96" defer></script>
+    <script src="js/activation.js?v=96" defer></script>
+    <script src="js/app.js?v=96" defer></script>
 </body>
 </html>
