@@ -3316,3 +3316,140 @@ input, textarea, select {
     line-height: 1.1;
     color: var(--text-light);
 }
+
+/* ===== 费用记账（可选模块） ===== */
+.finance-card { margin-top: 12px; }
+.finance-summary {
+    display: flex;
+    gap: 10px;
+    margin: 14px 0 16px;
+}
+.finance-summary-item {
+    flex: 1;
+    min-width: 0;
+    background: linear-gradient(135deg, #E8F4FD 0%, #F0F8FF 100%);
+    border: 1.5px solid #BBDEFB;
+    border-radius: 12px;
+    padding: 14px 12px;
+    text-align: center;
+}
+.finance-summary-item:last-child {
+    background: linear-gradient(135deg, #E8F8F0 0%, #F1FBF6 100%);
+    border-color: #B8E6CE;
+}
+.finance-summary-label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+.finance-summary-value {
+    display: block;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1.2;
+    word-break: break-all;
+}
+.finance-summary-item:last-child .finance-summary-value { color: var(--success); }
+.finance-summary-sub {
+    display: block;
+    font-size: 11px;
+    color: var(--text-light);
+    margin-top: 4px;
+}
+.finance-form { margin-bottom: 14px; }
+.finance-form-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.finance-form-row input {
+    min-width: 0;
+    padding: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    background: #FAFBFC;
+    font-family: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+}
+.finance-form-row .finance-date { flex: 1.1; }
+.finance-form-row .finance-amount { flex: 1; }
+.finance-form-row .finance-note { flex: 1; }
+.finance-form-row .btn-primary {
+    flex: 0 0 auto;
+    padding: 12px 18px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.finance-form-row .btn-cancel {
+    flex: 0 0 auto;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--text-secondary);
+    font-size: 15px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.fee-list { margin-top: 6px; }
+.fee-month-group { margin-bottom: 14px; }
+.fee-month-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 2px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+.fee-month-head b { color: var(--primary); font-size: 13px; }
+.fee-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 2px;
+    border-bottom: 1px solid #F0F4F8;
+}
+.fee-item-main {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+}
+.fee-item-date { font-size: 14px; color: var(--text); font-weight: 500; }
+.fee-item-note {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.fee-item-amount {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--danger);
+    white-space: nowrap;
+}
+.fee-item-del {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: #FDECEC;
+    color: var(--danger);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
