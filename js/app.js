@@ -81,6 +81,7 @@ var App = {
         MetricsManager.init();
         BpManager.init();
         GlucoseManager.init();
+        if (typeof FinanceManager !== 'undefined') FinanceManager.init();
         // 可选功能模块显隐（根据开关状态显示/隐藏导航按钮与页面）
         if (typeof ModuleManager !== 'undefined') ModuleManager.init();
         if (typeof Backup !== 'undefined') Backup.init();
