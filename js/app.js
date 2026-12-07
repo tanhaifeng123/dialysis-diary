@@ -72,7 +72,6 @@ var App = {
         this.initTabNav();
         this.initMineralSwitch();
         this.initFoodTabs();
-        this.initPWA();
 
         // 初始化各模块
         RecordManager.init();
@@ -717,56 +716,6 @@ var App = {
             body.style.display = 'block';
             icon.textContent = '▼';
         }
-    },
-
-    // PWA 安装
-    initPWA() {
-        let deferredPrompt = null;
-        const self = this;
-
-        // 浏览器支持标准 PWA 安装（Chrome 等）：记录事件，按钮点击时直接调起安装
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-        });
-
-        document.getElementById('installBtn').addEventListener('click', function() {
-            // 已经在桌面 App 里运行了，无需再装
-            if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
-                self.showToast('已经在桌面 App 里运行了');
-                return;
-            }
-            if (deferredPrompt) {
-                // 支持原生安装：直接弹出系统安装框
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then(function(choiceResult) {
-                    if (choiceResult.outcome === 'accepted') {
-                        self.showToast('安装成功！');
-                    }
-                    deferredPrompt = null;
-                });
-            } else {
-                // 不支持（华为/荣耀自带浏览器等）：弹出图文说明
-                self.openInstallGuide();
-            }
-        });
-
-        window.addEventListener('appinstalled', () => {
-            self.showToast('安装成功！');
-        });
-    },
-
-    // 打开「添加到桌面」说明弹窗
-    openInstallGuide() {
-        var guide = document.getElementById('installGuide');
-        if (guide) guide.classList.remove('hidden');
-    },
-
-    // 关闭说明弹窗（点遮罩关闭，点内容区不关闭）
-    closeInstallGuide(e) {
-        if (e && e.target && e.target.id !== 'installGuide') return;
-        var guide = document.getElementById('installGuide');
-        if (guide) guide.classList.add('hidden');
     },
 
     // Toast 提示
