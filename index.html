@@ -8,14 +8,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="透析日记">
-    <link rel="manifest" href="manifest.json?v=98">
+    <link rel="manifest" href="manifest.json?v=99">
     <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
     <title>血液透析日记</title>
-    <link rel="stylesheet" href="css/style.css?v=98">
-    <script src="js/chart.umd.min.js?v=98" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=99">
+    <script src="js/chart.umd.min.js?v=99" defer></script>
 </head>
 <body>
     <!-- 授权激活（一码一设备） -->
@@ -37,7 +37,6 @@
     <!-- 顶部标题栏 -->
     <header class="app-header">
         <h1>血液透析日记</h1>
-        <button id="installBtn" class="install-btn" aria-label="添加到桌面">📲 装到桌面</button>
     </header>
 
     <!-- 主内容区 -->
@@ -748,49 +747,21 @@
         </button>
     </nav>
 
-    <!-- 添加到桌面说明弹窗（华为/荣耀等不支持自动安装的浏览器显示） -->
-    <div id="installGuide" class="modal-overlay hidden" onclick="App.closeInstallGuide(event)">
-        <div class="modal-box install-guide-box" onclick="event.stopPropagation()">
-            <div class="modal-title">📲 把透析日记装到桌面</div>
-            <p class="ig-lead">像普通 App 一样，点桌面图标就能打开。按你的手机选一种方法：</p>
-
-            <div class="ig-block">
-                <div class="ig-block-title">🍎 苹果 iPhone</div>
-                <p>用 <b>Safari</b> 打开本页 → 点底部 <b>分享</b> 按钮 <b>⬆️</b> → 下滑选 <b>「添加到主屏幕」</b> → 添加。</p>
-            </div>
-
-            <div class="ig-block">
-                <div class="ig-block-title">🤖 安卓（小米 / OPPO / vivo / 三星等）</div>
-                <p>用 <b>Chrome 浏览器</b>打开本页 → 点右上角 <b>⋮</b> → 选 <b>「添加到主屏幕 / 安装应用」</b>。</p>
-            </div>
-
-            <div class="ig-block">
-                <div class="ig-block-title">🔵 华为 / 荣耀（自带浏览器找不到选项）</div>
-                <p>自带浏览器大多不支持“安装”，请用下面任一办法：</p>
-                <p>① <b>装一个 Chrome 浏览器</b>（应用市场搜“Chrome”），用它打开本页 → 右上角 <b>⋮</b> → <b>「添加到主屏幕」</b>。<b>推荐这个</b>。</p>
-                <p>② 或是用自带浏览器的 <b>⋮ 菜单 → 添加到桌面</b>（部分机型叫“添加到主屏幕”；若没有该选项，只能用办法①）。</p>
-            </div>
-
-            <p class="ig-tip">装好后从桌面图标打开，就是全屏无地址栏的 App 样子，和现在一样用，数据都在。</p>
-            <button type="button" class="ig-close" onclick="App.closeInstallGuide()">知道了</button>
-        </div>
-    </div>
-
     <!-- Toast 提示 -->
     <div id="toast" class="toast"></div>
 
-    <script src="js/foods.js?v=98" defer></script>
-    <script src="js/foods-extra.js?v=98" defer></script>
-    <script src="js/foods-update.js?v=98" defer></script>
-    <script src="js/finance.js?v=98" defer></script>
-    <script src="js/tasks.js?v=98" defer></script>
-    <script src="js/blood-pressure.js?v=98" defer></script>
-    <script src="js/blood-glucose.js?v=98" defer></script>
-    <script src="js/metrics.js?v=98" defer></script>
-    <script src="js/records.js?v=98" defer></script>
-    <script src="js/stats.js?v=98" defer></script>
-    <script src="js/backup.js?v=98" defer></script>
-    <script src="js/activation.js?v=98" defer></script>
-    <script src="js/app.js?v=98" defer></script>
+    <script src="js/foods.js?v=99" defer></script>
+    <script src="js/foods-extra.js?v=99" defer></script>
+    <script src="js/foods-update.js?v=99" defer></script>
+    <script src="js/finance.js?v=99" defer></script>
+    <script src="js/tasks.js?v=99" defer></script>
+    <script src="js/blood-pressure.js?v=99" defer></script>
+    <script src="js/blood-glucose.js?v=99" defer></script>
+    <script src="js/metrics.js?v=99" defer></script>
+    <script src="js/records.js?v=99" defer></script>
+    <script src="js/stats.js?v=99" defer></script>
+    <script src="js/backup.js?v=99" defer></script>
+    <script src="js/activation.js?v=99" defer></script>
+    <script src="js/app.js?v=99" defer></script>
 </body>
 </html>
