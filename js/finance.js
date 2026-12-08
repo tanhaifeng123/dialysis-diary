@@ -136,12 +136,13 @@ var FinanceManager = {
     // 删除一笔
     remove(id) {
         var self = this;
-        if (!window.confirm('确定删除这笔费用记录吗？')) return;
-        this.fees = this.fees.filter(function(f) { return f.id !== id; });
-        if (this.editingId === id) this.cancelEdit();
-        this.save();
-        this.render();
-        if (App && App.showToast) App.showToast('已删除');
+        App.confirmDialog('确定删除这笔费用记录吗？', function() {
+            self.fees = self.fees.filter(function(f) { return f.id !== id; });
+            if (self.editingId === id) self.cancelEdit();
+            self.save();
+            self.render();
+            if (App && App.showToast) App.showToast('已删除');
+        });
     },
 
     // ===== 统计 =====
