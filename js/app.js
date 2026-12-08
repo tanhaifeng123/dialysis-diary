@@ -105,6 +105,34 @@ var App = {
                     .catch(err => console.log('SW 注册失败:', err));
             });
         }
+
+        // APK 内显示"检查更新"按钮（网页版无原生桥梁，保持隐藏）
+        var updateBtn = document.getElementById('updateBtn');
+        if (updateBtn && typeof window.NativeBridge !== 'undefined' && window.NativeBridge.checkUpdate) {
+            updateBtn.classList.remove('hidden');
+        }
+    },
+
+    // 检查更新（仅 APK 内可用）
+    checkUpdate() {
+        if (typeof window.NativeBridge === 'undefined' || !window.NativeBridge.checkUpdate) {
+            this.showToast('网页版会自动更新，无需手动检查');
+            return;
+        }
+        this.showToast('正在检查更新…');
+        try { window.NativeBridge.checkUpdate(); }
+        catch (e) { this.showToast('检查失败：' + e.message); }
+    },
+
+    // 原生层更新结果回调
+    onUpdateResult(status, version) {
+        if (status === 'updated') {
+            this.showToast('✅ 已更新到 v' + version + '，正在刷新');
+        } else if (status === 'latest') {
+            this.showToast('✅ 已是最新版 v' + version);
+        } else {
+            this.showToast('❌ 更新失败：' + version + '（请检查网络）');
+        }
     },
 
     // Tab 导航
