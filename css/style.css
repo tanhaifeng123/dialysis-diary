@@ -98,6 +98,20 @@ input, textarea, select {
     background: rgba(255,255,255,0.3);
 }
 
+/* APK 内"检查更新"按钮（网页版隐藏） */
+.update-btn {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex: 0 0 auto;
+}
+.update-btn:active { background: rgba(255,255,255,0.3); }
+
 .hidden {
     display: none !important;
 }
