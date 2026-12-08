@@ -231,11 +231,13 @@ var GlucoseManager = {
     },
 
     remove(id) {
-        if (!confirm('确定删除这条血糖记录吗？')) return;
-        this.records = this.records.filter(function(r) { return r.id !== id; });
-        this.save();
-        this.render();
-        App.showToast('记录已删除');
+        var self = this;
+        App.confirmDialog('确定删除这条血糖记录吗？', function() {
+            self.records = self.records.filter(function(r) { return r.id !== id; });
+            self.save();
+            self.render();
+            App.showToast('记录已删除');
+        });
     },
 
     // ===== 排序：日期+时间倒序 =====
