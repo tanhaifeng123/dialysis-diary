@@ -412,12 +412,17 @@ var RecordManager = {
         }
     },
 
-    // 删除记录
+    // 删除记录（先确认，防误删）
     remove(id) {
-        this.records = this.records.filter(function(r) { return r.id !== id; });
-        this.save();
-        this.render();
-        App.showToast('记录已删除');
+        var self = this;
+        var rec = this.records.find(function(r) { return r.id === id; });
+        var label = rec && rec.date ? ('（' + this.formatDate(rec.date) + '）') : '';
+        App.confirmDialog('确定删除这条透析记录' + label + '吗？\n删除后无法恢复。', function() {
+            self.records = self.records.filter(function(r) { return r.id !== id; });
+            self.save();
+            self.render();
+            App.showToast('记录已删除');
+        });
     },
 
     // ===== 新增记录表单：展开 / 收起 =====
