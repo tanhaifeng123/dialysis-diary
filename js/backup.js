@@ -131,18 +131,19 @@ var Backup = {
                 }
                 var data = payload.data;
                 var csv = payload.summary ? ('记录 ' + (payload.summary.records || 0) + ' 条、血压 ' + (payload.summary.bp || 0) + ' 条') : '';
-                var ok = confirm('即将用备份文件覆盖当前数据\n' + (csv ? '（备份含：' + csv + '）\n' : '') + '\n⚠️ 当前数据将被覆盖，确定继续吗？');
-                if (!ok) { self.setStatus('已取消恢复', false); return; }
-
-                self.DATA_KEYS.forEach(function(k) {
-                    if (Object.prototype.hasOwnProperty.call(data, k)) {
-                        var v = data[k];
-                        localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-                    }
+                var msg = '即将用备份文件覆盖当前数据\n' + (csv ? '（备份含：' + csv + '）\n' : '') + '\n⚠️ 当前数据将被覆盖，确定继续吗？';
+                App.confirmDialog(msg, function() {
+                    self.DATA_KEYS.forEach(function(k) {
+                        if (Object.prototype.hasOwnProperty.call(data, k)) {
+                            var v = data[k];
+                            localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+                        }
+                    });
+                    self.setStatus('✅ 恢复成功，正在刷新…', false);
+                    setTimeout(function() { location.reload(); }, 900);
+                }, function() {
+                    self.setStatus('已取消恢复', false);
                 });
-
-                self.setStatus('✅ 恢复成功，正在刷新…', false);
-                setTimeout(function() { location.reload(); }, 900);
             } catch (err) {
                 self.setStatus('❌ 读取失败：文件可能已损坏', true);
             }
