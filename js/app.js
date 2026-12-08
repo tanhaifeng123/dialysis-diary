@@ -378,7 +378,7 @@ var App = {
             html += '<div class="food-item ' + r.level + '">' +
                 '<div class="food-item-name">' + r.name + '</div>' +
                 '<div class="food-item-k">' + r.val + unit + '</div>' +
-                '<div class="food-item-tip">' + r.levelName + ' · ' + r.category + '</div>' +
+                '<div class="food-item-tip">' + (r.tip || (r.levelName + ' · ' + r.category)) + '</div>' +
                 '</div>';
         });
         html += '</div>';
