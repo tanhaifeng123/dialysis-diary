@@ -193,11 +193,12 @@ var MetricsManager = {
     // 删除
     remove(id) {
         var self = this;
-        if (!confirm('确定删除这条检查记录吗？')) return;
-        this.records = this.records.filter(function(r) { return r.id !== id; });
-        this.save();
-        this.render();
-        App.showToast('记录已删除');
+        App.confirmDialog('确定删除这条检查记录吗？', function() {
+            self.records = self.records.filter(function(r) { return r.id !== id; });
+            self.save();
+            self.render();
+            App.showToast('记录已删除');
+        });
     },
 
     // 取消编辑
@@ -649,11 +650,13 @@ var MetricsManager = {
     },
 
     removeKtvRecord(id) {
-        if (!confirm('确定删除这条 Kt/V 记录吗？')) return;
-        this.ktvRecords = this.ktvRecords.filter(function(x) { return x.id !== id; });
-        this.saveKtv();
-        this.renderKtvHistory();
-        App.showToast('已删除');
+        var self = this;
+        App.confirmDialog('确定删除这条 Kt/V 记录吗？', function() {
+            self.ktvRecords = self.ktvRecords.filter(function(x) { return x.id !== id; });
+            self.saveKtv();
+            self.renderKtvHistory();
+            App.showToast('已删除');
+        });
     },
 
     // Kt/V 历史列表（每条可展开查看当次全部参数）
