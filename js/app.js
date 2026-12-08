@@ -135,6 +135,37 @@ var App = {
         }
     },
 
+    // 自定义确认弹窗（替代系统 confirm，去掉"网址为...的网页显示"那行字）
+    confirmDialog(message, onOk, onCancel) {
+        var overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+        var box = document.createElement('div');
+        box.className = 'modal-box confirm-dialog-box';
+        var msg = document.createElement('div');
+        msg.className = 'confirm-dialog-msg';
+        msg.textContent = message;
+        var btnRow = document.createElement('div');
+        btnRow.className = 'confirm-dialog-btns';
+        var cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'confirm-btn confirm-btn-cancel';
+        cancelBtn.textContent = '取消';
+        var okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.className = 'confirm-btn confirm-btn-ok';
+        okBtn.textContent = '确定';
+        btnRow.appendChild(cancelBtn);
+        btnRow.appendChild(okBtn);
+        box.appendChild(msg);
+        box.appendChild(btnRow);
+        overlay.appendChild(box);
+        document.body.appendChild(overlay);
+        var close = function() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); };
+        cancelBtn.onclick = function() { close(); if (onCancel) onCancel(); };
+        okBtn.onclick = function() { close(); if (onOk) onOk(); };
+        overlay.onclick = function(e) { if (e.target === overlay) { close(); if (onCancel) onCancel(); } };
+    },
+
     // Tab 导航
     initTabNav() {
         const navBtns = document.querySelectorAll('.nav-btn');
