@@ -3737,3 +3737,14 @@ input, textarea, select {
     margin-top: 2px;
 }
 .def-foot .btn-primary { padding: 11px 26px; }
+
+/* 检查记录：自定义指标温馨提示（放在表头上方，浅底小字，不抢表格） */
+.metric-custom-note {
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    background: #F5F8FB;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin: 0 0 10px;
+}
