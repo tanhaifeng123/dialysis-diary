@@ -8,14 +8,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="透析日记">
-    <link rel="manifest" href="manifest.json?v=107">
+    <link rel="manifest" href="manifest.json?v=108">
     <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
     <title>血液透析日记</title>
-    <link rel="stylesheet" href="css/style.css?v=107">
-    <script src="js/chart.umd.min.js?v=107" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=108">
+    <script src="js/chart.umd.min.js?v=108" defer></script>
 </head>
 <body>
     <!-- 授权激活（一码一设备） -->
@@ -351,51 +351,8 @@
                             <label for="metricDate">检查日期</label>
                             <input type="date" id="metricDate" required inputmode="none">
                         </div>
-                        <p class="metric-group-label">贫血 / 营养</p>
-                        <div class="metric-input-grid">
-                            <div class="metric-field">
-                                <label for="metric_hb">血红蛋白 <small>g/L</small></label>
-                                <input type="number" id="metric_hb" step="0.01" min="20" max="300" placeholder="目标 110-130" inputmode="decimal" enterkeyhint="next">
-                            </div>
-                            <div class="metric-field">
-                                <label for="metric_alb">白蛋白 <small>g/L</small></label>
-                                <input type="number" id="metric_alb" step="0.01" min="10" max="70" placeholder="目标 ≥40" inputmode="decimal" enterkeyhint="next">
-                            </div>
-                        </div>
-                        <p class="metric-group-label">电解质</p>
-                        <div class="metric-input-grid">
-                            <div class="metric-field">
-                                <label for="metric_k">血钾 <small>mmol/L</small></label>
-                                <input type="number" id="metric_k" step="0.01" min="1" max="10" placeholder="目标 3.5-5.3" inputmode="decimal" enterkeyhint="next">
-                            </div>
-                            <div class="metric-field">
-                                <label for="metric_na">血钠 <small>mmol/L</small></label>
-                                <input type="number" id="metric_na" step="0.01" min="100" max="180" placeholder="目标 135-145" inputmode="decimal" enterkeyhint="next">
-                            </div>
-                            <div class="metric-field">
-                                <label for="metric_ca">血钙 <small>mmol/L</small></label>
-                                <input type="number" id="metric_ca" step="0.01" min="1" max="5" placeholder="目标 2.1-2.5" inputmode="decimal" enterkeyhint="next">
-                            </div>
-                            <div class="metric-field">
-                                <label for="metric_p">血磷 <small>mmol/L</small></label>
-                                <input type="number" id="metric_p" step="0.01" min="0.3" max="5" placeholder="目标 1.13-1.78" inputmode="decimal" enterkeyhint="done">
-                            </div>
-                        </div>
-                        <p class="metric-group-label">骨代谢</p>
-                        <div class="metric-input-grid">
-                            <div class="metric-field">
-                                <label for="metric_pth">甲状旁腺激素 PTH <small>pg/mL</small></label>
-                                <input type="number" id="metric_pth" step="0.01" min="5" max="3000" placeholder="目标 150-300" inputmode="decimal" enterkeyhint="done">
-                            </div>
-                        </div>
-
-                        <p class="metric-group-label">心功能</p>
-                        <div class="metric-input-grid">
-                            <div class="metric-field">
-                                <label for="metric_bnp">BNP（心衰指标） <small>pg/mL</small></label>
-                                <input type="number" id="metric_bnp" step="0.01" min="0" max="50000" placeholder="目标 ≤100，升高提示心衰/容量负荷过重" inputmode="decimal" enterkeyhint="done">
-                            </div>
-                        </div>
+                        <!-- 指标输入项由 MetricsManager.renderFields() 按自定义设置动态生成 -->
+                        <div id="metricFields"></div>
                         <button type="submit" class="btn-primary">保存指标</button>
                         <button type="button" id="cancelMetricEditBtn" class="btn-cancel hidden">取消编辑</button>
                     </form>
@@ -406,7 +363,10 @@
             <div class="card metric-table-card">
                 <div class="card-header-row">
                     <h2 class="card-title">检查记录</h2>
-                    <span id="metricCount" class="badge">0 条</span>
+                    <div class="metric-head-right">
+                        <button type="button" class="btn-outline-small metric-def-btn" onclick="MetricsManager.openDefManager()">⚙️ 自定义指标</button>
+                        <span id="metricCount" class="badge">0 条</span>
+                    </div>
                 </div>
                 <div class="metric-table-wrap">
                     <table class="metric-table" id="metricTable">
@@ -751,18 +711,18 @@
     <!-- Toast 提示 -->
     <div id="toast" class="toast"></div>
 
-    <script src="js/foods.js?v=107" defer></script>
-    <script src="js/foods-extra.js?v=107" defer></script>
-    <script src="js/foods-update.js?v=107" defer></script>
-    <script src="js/finance.js?v=107" defer></script>
-    <script src="js/tasks.js?v=107" defer></script>
-    <script src="js/blood-pressure.js?v=107" defer></script>
-    <script src="js/blood-glucose.js?v=107" defer></script>
-    <script src="js/metrics.js?v=107" defer></script>
-    <script src="js/records.js?v=107" defer></script>
-    <script src="js/stats.js?v=107" defer></script>
-    <script src="js/backup.js?v=107" defer></script>
-    <script src="js/activation.js?v=107" defer></script>
-    <script src="js/app.js?v=107" defer></script>
+    <script src="js/foods.js?v=108" defer></script>
+    <script src="js/foods-extra.js?v=108" defer></script>
+    <script src="js/foods-update.js?v=108" defer></script>
+    <script src="js/finance.js?v=108" defer></script>
+    <script src="js/tasks.js?v=108" defer></script>
+    <script src="js/blood-pressure.js?v=108" defer></script>
+    <script src="js/blood-glucose.js?v=108" defer></script>
+    <script src="js/metrics.js?v=108" defer></script>
+    <script src="js/records.js?v=108" defer></script>
+    <script src="js/stats.js?v=108" defer></script>
+    <script src="js/backup.js?v=108" defer></script>
+    <script src="js/activation.js?v=108" defer></script>
+    <script src="js/app.js?v=108" defer></script>
 </body>
 </html>
