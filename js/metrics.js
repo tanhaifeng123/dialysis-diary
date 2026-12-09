@@ -2,29 +2,331 @@
 
 var MetricsManager = {
     STORAGE_KEY: 'dialysis_metrics',
+    DEFS_KEY: 'dialysis_metric_defs',
     records: [],
+    defs: [],
     editingId: null,
 
-    // 指标定义：key=存储字段名，min/max=透析患者目标范围（null 表示无该侧边界）
-    METRIC_DEFS: [
-        { key: 'hb',   name: '血红蛋白', short: 'Hb',   unit: 'g/L',    min: 110,  max: 130 },
-        { key: 'alb',  name: '白蛋白',  short: 'Alb',  unit: 'g/L',    min: 40,   max: null },
-        { key: 'k',    name: '血钾',    short: 'K',    unit: 'mmol/L', min: 3.5,  max: 5.3 },
-        { key: 'na',   name: '血钠',    short: 'Na',   unit: 'mmol/L', min: 135,  max: 145 },
-        { key: 'ca',   name: '血钙',    short: 'Ca',   unit: 'mmol/L', min: 2.1,  max: 2.5 },
-        { key: 'p',    name: '血磷',    short: 'P',    unit: 'mmol/L', min: 1.13, max: 1.78 },
-        { key: 'pth',  name: '甲状旁腺激素', short: 'PTH', unit: 'pg/mL', min: 150, max: 300 },
-        { key: 'bnp',  name: 'BNP（心衰）', short: 'BNP', unit: 'pg/mL', min: null, max: 100 }
+    // 默认指标定义：key=存储字段名，min/max=透析患者目标范围（null 表示无该侧边界）
+    // group=表单分组；custom=true 表示用户自建指标（可删除，内置指标只能隐藏）
+    DEFAULT_DEFS: [
+        { key: 'hb',   name: '血红蛋白', short: 'Hb',   unit: 'g/L',    min: 110,  max: 130,  group: '贫血 / 营养' },
+        { key: 'alb',  name: '白蛋白',  short: 'Alb',  unit: 'g/L',    min: 40,   max: null, group: '贫血 / 营养' },
+        { key: 'k',    name: '血钾',    short: 'K',    unit: 'mmol/L', min: 3.5,  max: 5.3,  group: '电解质' },
+        { key: 'na',   name: '血钠',    short: 'Na',   unit: 'mmol/L', min: 135,  max: 145,  group: '电解质' },
+        { key: 'ca',   name: '血钙',    short: 'Ca',   unit: 'mmol/L', min: 2.1,  max: 2.5,  group: '电解质' },
+        { key: 'p',    name: '血磷',    short: 'P',    unit: 'mmol/L', min: 1.13, max: 1.78, group: '电解质' },
+        { key: 'pth',  name: '甲状旁腺激素', short: 'PTH', unit: 'pg/mL', min: 150, max: 300, group: '骨代谢' },
+        { key: 'bnp',  name: 'BNP（心衰）', short: 'BNP', unit: 'pg/mL', min: null, max: 100, group: '心功能' }
     ],
 
     // 初始化
     init() {
         this.load();
+        this.loadDefs();
         this.setDefaultDate();
+        this.renderFields();
         this.render();
         this.bindEvents();
         this.bindDecimalLimit();
         this.initKtv();
+    },
+
+    // ============================================================
+    // ============ 指标自定义（增 / 删 / 隐藏 / 改范围） ============
+    // ============================================================
+
+    // HTML 转义，避免用户输入的名字破坏页面结构
+    esc(s) {
+        return String(s === null || s === undefined ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    },
+
+    // 读取指标定义（首次使用按默认定义初始化）
+    loadDefs() {
+        var saved = null;
+        try { saved = JSON.parse(localStorage.getItem(this.DEFS_KEY) || 'null'); } catch (e) { saved = null; }
+        if (!saved || !saved.length) {
+            this.defs = this.DEFAULT_DEFS.map(function(d) { return Object.assign({}, d); });
+            this.saveDefs();
+            return;
+        }
+        // 逐个校正：保证内置指标都存在、顺序稳定（内置在前，自定义按保存顺序在后）
+        var map = {};
+        saved.forEach(function(d) { if (d && d.key) map[d.key] = d; });
+        var out = [];
+        this.DEFAULT_DEFS.forEach(function(d) {
+            var cur = map[d.key];
+            if (cur) {
+                if (!cur.group) cur.group = d.group;
+                if (cur.short === undefined) cur.short = d.short;
+                out.push(cur);
+                delete map[d.key];
+            } else {
+                out.push(Object.assign({}, d));
+            }
+        });
+        saved.forEach(function(d) {
+            if (d && d.key && map[d.key]) { out.push(map[d.key]); delete map[d.key]; }
+        });
+        this.defs = out;
+        this.saveDefs();
+    },
+
+    saveDefs() {
+        try { localStorage.setItem(this.DEFS_KEY, JSON.stringify(this.defs)); } catch (e) {}
+    },
+
+    // 当前要显示的指标（未隐藏）
+    visibleDefs() {
+        return this.defs.filter(function(d) { return !d.hidden; });
+    },
+
+    // 输入框提示文字
+    placeholder(def) {
+        var r = this.rangeText(def);
+        return r ? ('目标 ' + r) : '选填';
+    },
+
+    // 根据当前定义生成录入表单里的输入项
+    renderFields() {
+        var box = document.getElementById('metricFields');
+        if (!box) return;
+        var self = this;
+        var visible = this.visibleDefs();
+        if (!visible.length) {
+            box.innerHTML = '<p class="metric-hint">还没启用任何指标。点上方「⚙️ 自定义指标」，勾选需要的项目或恢复默认即可。</p>';
+            return;
+        }
+        // 按分组归拢，保持定义顺序
+        var groups = [];
+        visible.forEach(function(d) {
+            var gname = d.group || '自定义';
+            var g = null;
+            for (var i = 0; i < groups.length; i++) { if (groups[i].name === gname) { g = groups[i]; break; } }
+            if (!g) { g = { name: gname, items: [] }; groups.push(g); }
+            g.items.push(d);
+        });
+
+        var html = '';
+        groups.forEach(function(g) {
+            html += '<p class="metric-group-label">' + self.esc(g.name) + '</p><div class="metric-input-grid">';
+            g.items.forEach(function(d) {
+                html += '<div class="metric-field">' +
+                    '<label for="metric_' + d.key + '">' + self.esc(d.name) +
+                    (d.unit ? ' <small>' + self.esc(d.unit) + '</small>' : '') + '</label>' +
+                    '<input type="number" id="metric_' + d.key + '" step="0.01" inputmode="decimal"' +
+                    ' placeholder="' + self.esc(self.placeholder(d)) + '">' +
+                    '</div>';
+            });
+            html += '</div>';
+        });
+        box.innerHTML = html;
+    },
+
+    // 打开「自定义指标」面板
+    openDefManager() {
+        if (document.getElementById('defManagerOverlay')) return;
+        var self = this;
+        this.editingDefKey = null;
+        var overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+        overlay.id = 'defManagerOverlay';
+        var box = document.createElement('div');
+        box.className = 'modal-box def-manager';
+        box.id = 'defManagerBox';
+        overlay.appendChild(box);
+        overlay.onclick = function(e) { if (e.target === overlay) self.closeDefManager(); };
+        document.body.appendChild(overlay);
+        this.renderDefManager();
+    },
+
+    closeDefManager() {
+        var el = document.getElementById('defManagerOverlay');
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+        this.editingDefKey = null;
+    },
+
+    renderDefManager() {
+        var box = document.getElementById('defManagerBox');
+        if (!box) return;
+        var self = this;
+        var scrollTop = box.scrollTop;
+
+        var rows = this.defs.map(function(d) {
+            if (self.editingDefKey === d.key) {
+                return '<div class="def-row def-row-editing">' +
+                    '<div class="def-edit-grid">' +
+                        '<label>名称<input type="text" id="def_editName" maxlength="12" value="' + self.esc(d.name) + '"></label>' +
+                        '<label>单位<input type="text" id="def_editUnit" maxlength="10" value="' + self.esc(d.unit) + '" placeholder="如 mmol/L"></label>' +
+                        '<label>参考下限<input type="number" id="def_editMin" step="0.01" value="' + (d.min === null || d.min === undefined ? '' : d.min) + '" placeholder="可不填"></label>' +
+                        '<label>参考上限<input type="number" id="def_editMax" step="0.01" value="' + (d.max === null || d.max === undefined ? '' : d.max) + '" placeholder="可不填"></label>' +
+                    '</div>' +
+                    '<div class="def-row-btns">' +
+                        '<button type="button" class="def-btn def-btn-save" onclick="MetricsManager.saveDefEdit(\'' + d.key + '\')">保存</button>' +
+                        '<button type="button" class="def-btn" onclick="MetricsManager.cancelDefEdit()">取消</button>' +
+                    '</div>' +
+                '</div>';
+            }
+            var range = self.rangeText(d);
+            var meta = [];
+            if (d.unit) meta.push(d.unit);
+            if (range) meta.push('目标 ' + range);
+            return '<div class="def-row' + (d.hidden ? ' def-off' : '') + '">' +
+                '<label class="def-switch">' +
+                    '<input type="checkbox"' + (d.hidden ? '' : ' checked') +
+                    ' onchange="MetricsManager.toggleDef(\'' + d.key + '\', this.checked)">' +
+                    '<span></span>' +
+                '</label>' +
+                '<div class="def-info">' +
+                    '<b>' + self.esc(d.name) + '</b>' +
+                    '<small>' + (meta.length ? self.esc(meta.join(' · ')) : '未设参考范围') + '</small>' +
+                '</div>' +
+                '<button type="button" class="def-btn" onclick="MetricsManager.startDefEdit(\'' + d.key + '\')">编辑</button>' +
+                (d.custom ? '<button type="button" class="def-btn def-btn-del" onclick="MetricsManager.removeDef(\'' + d.key + '\')">删除</button>' : '') +
+            '</div>';
+        }).join('');
+
+        box.innerHTML =
+            '<div class="def-head">' +
+                '<div class="modal-title">自定义检查指标</div>' +
+                '<button type="button" class="def-close" onclick="MetricsManager.closeDefManager()" aria-label="关闭">✕</button>' +
+            '</div>' +
+            '<p class="def-tip">按自己的情况勾选要记录的项目。取消勾选只是<strong>不显示</strong>，已录入的数值不会丢。</p>' +
+            '<div class="def-list">' + rows + '</div>' +
+            '<div class="def-add-title">新增指标</div>' +
+            '<div class="def-add">' +
+                '<div class="def-add-grid">' +
+                    '<label>名称 *<input type="text" id="def_newName" maxlength="12" placeholder="如 铁蛋白"></label>' +
+                    '<label>单位<input type="text" id="def_newUnit" maxlength="10" placeholder="如 ng/mL"></label>' +
+                    '<label>参考下限<input type="number" id="def_newMin" step="0.01" placeholder="可不填"></label>' +
+                    '<label>参考上限<input type="number" id="def_newMax" step="0.01" placeholder="可不填"></label>' +
+                '</div>' +
+                '<button type="button" class="btn-primary def-add-btn" onclick="MetricsManager.addDef()">+ 添加</button>' +
+            '</div>' +
+            '<div class="def-foot">' +
+                '<button type="button" class="def-btn" onclick="MetricsManager.resetDefs()">恢复默认</button>' +
+                '<button type="button" class="btn-primary" onclick="MetricsManager.closeDefManager()">完成</button>' +
+            '</div>';
+
+        box.scrollTop = scrollTop || 0;
+    },
+
+    // 显示 / 隐藏某个指标
+    toggleDef(key, checked) {
+        var def = this.defs.find(function(d) { return d.key === key; });
+        if (!def) return;
+        def.hidden = !checked;
+        this.saveDefs();
+        this.renderFields();
+        this.render();
+        this.renderDefManager();
+    },
+
+    startDefEdit(key) {
+        this.editingDefKey = key;
+        this.renderDefManager();
+        var el = document.getElementById('def_editName');
+        if (el && el.focus) el.focus();
+    },
+
+    cancelDefEdit() {
+        this.editingDefKey = null;
+        this.renderDefManager();
+    },
+
+    saveDefEdit(key) {
+        var def = this.defs.find(function(d) { return d.key === key; });
+        if (!def) return;
+        var nameEl = document.getElementById('def_editName');
+        var unitEl = document.getElementById('def_editUnit');
+        var minEl = document.getElementById('def_editMin');
+        var maxEl = document.getElementById('def_editMax');
+        var name = nameEl ? nameEl.value.trim() : '';
+        if (!name) { App.showToast('请填写指标名称'); return; }
+        var min = minEl && minEl.value !== '' ? parseFloat(minEl.value) : NaN;
+        var max = maxEl && maxEl.value !== '' ? parseFloat(maxEl.value) : NaN;
+        if (!isNaN(min) && !isNaN(max) && min > max) { App.showToast('下限不能大于上限'); return; }
+
+        def.name = name;
+        def.unit = unitEl ? unitEl.value.trim() : def.unit;
+        def.min = isNaN(min) ? null : min;
+        def.max = isNaN(max) ? null : max;
+        this.saveDefs();
+        this.editingDefKey = null;
+        this.renderFields();
+        this.render();
+        this.renderDefManager();
+        App.showToast('已保存');
+    },
+
+    // 新增自定义指标
+    addDef() {
+        var nameEl = document.getElementById('def_newName');
+        var unitEl = document.getElementById('def_newUnit');
+        var minEl = document.getElementById('def_newMin');
+        var maxEl = document.getElementById('def_newMax');
+        var name = nameEl ? nameEl.value.trim() : '';
+        if (!name) { App.showToast('请填写指标名称'); return; }
+        var exists = this.defs.some(function(d) { return d.name === name && !d.hidden; });
+        if (exists) { App.showToast('已有同名指标：' + name); return; }
+        var min = minEl && minEl.value !== '' ? parseFloat(minEl.value) : NaN;
+        var max = maxEl && maxEl.value !== '' ? parseFloat(maxEl.value) : NaN;
+        if (!isNaN(min) && !isNaN(max) && min > max) { App.showToast('下限不能大于上限'); return; }
+
+        this.defs.push({
+            key: 'c' + Date.now(),
+            name: name,
+            short: '',
+            unit: unitEl ? unitEl.value.trim() : '',
+            min: isNaN(min) ? null : min,
+            max: isNaN(max) ? null : max,
+            hidden: false,
+            custom: true,
+            group: '自定义'
+        });
+        this.saveDefs();
+        this.renderFields();
+        this.render();
+        this.renderDefManager();
+        App.showToast('已添加「' + name + '」');
+    },
+
+    // 删除自定义指标（连同历史数值）
+    removeDef(key) {
+        var self = this;
+        var def = this.defs.find(function(d) { return d.key === key; });
+        if (!def) return;
+        if (!def.custom) { App.showToast('内置指标不能删除，取消勾选即可隐藏'); return; }
+        App.confirmDialog('删除指标「' + def.name + '」？\n该指标已录入的历史数值也会一并删除，无法恢复。', function() {
+            self.defs = self.defs.filter(function(d) { return d.key !== key; });
+            self.records.forEach(function(r) { delete r[key]; });
+            self.saveDefs();
+            self.save();
+            self.renderFields();
+            self.render();
+            self.renderDefManager();
+            App.showToast('已删除');
+        });
+    },
+
+    // 恢复默认指标
+    resetDefs() {
+        var self = this;
+        App.confirmDialog('恢复默认指标设置？\n自定义的指标会被删除，内置指标的名称和范围也会恢复默认。', function() {
+            var customKeys = self.defs.filter(function(d) { return d.custom; }).map(function(d) { return d.key; });
+            self.defs = self.DEFAULT_DEFS.map(function(d) { return Object.assign({}, d); });
+            self.records.forEach(function(r) {
+                customKeys.forEach(function(k) { delete r[k]; });
+            });
+            self.saveDefs();
+            self.save();
+            self.renderFields();
+            self.render();
+            self.renderDefManager();
+            App.showToast('已恢复默认');
+        });
     },
 
     // 展开表单区
@@ -104,8 +406,10 @@ var MetricsManager = {
     collectMetrics() {
         var self = this;
         var data = {};
-        this.METRIC_DEFS.forEach(function(def) {
-            var raw = document.getElementById('metric_' + def.key).value;
+        this.visibleDefs().forEach(function(def) {
+            var el = document.getElementById('metric_' + def.key);
+            if (!el) return;
+            var raw = el.value;
             var v = parseFloat(raw);
             data[def.key] = (raw !== '' && !isNaN(v)) ? self.round2(v) : null;
         });
@@ -116,9 +420,10 @@ var MetricsManager = {
     saveMetric() {
         var self = this;
         var metrics = this.collectMetrics();
+        var defs = this.visibleDefs();
 
         // 至少填写一项指标
-        var hasAny = this.METRIC_DEFS.some(function(def) { return metrics[def.key] !== null; });
+        var hasAny = defs.some(function(def) { return metrics[def.key] !== null; });
         if (!hasAny) {
             App.showToast('请至少填写一项指标数值');
             return;
@@ -131,11 +436,11 @@ var MetricsManager = {
         }
 
         if (this.editingId) {
-            // 更新
+            // 更新（只覆盖当前显示的指标，隐藏的项目保留原值）
             var record = this.records.find(function(r) { return r.id === self.editingId; });
             if (record) {
                 record.date = date;
-                this.METRIC_DEFS.forEach(function(def) {
+                defs.forEach(function(def) {
                     record[def.key] = metrics[def.key];
                 });
                 this.save();
@@ -148,7 +453,7 @@ var MetricsManager = {
                 id: Date.now().toString(),
                 date: date
             };
-            this.METRIC_DEFS.forEach(function(def) {
+            defs.forEach(function(def) {
                 newRecord[def.key] = metrics[def.key];
             });
             this.records.push(newRecord);
@@ -171,9 +476,10 @@ var MetricsManager = {
 
         this.editingId = id;
         document.getElementById('metricDate').value = record.date;
-        this.METRIC_DEFS.forEach(function(def) {
-            document.getElementById('metric_' + def.key).value =
-                (record[def.key] !== null && record[def.key] !== undefined) ? record[def.key] : '';
+        this.visibleDefs().forEach(function(def) {
+            var el = document.getElementById('metric_' + def.key);
+            if (!el) return;
+            el.value = (record[def.key] !== null && record[def.key] !== undefined) ? record[def.key] : '';
         });
 
         document.getElementById('metricFormTitle').innerHTML =
@@ -215,8 +521,9 @@ var MetricsManager = {
 
     // 清空表单
     clearForm() {
-        this.METRIC_DEFS.forEach(function(def) {
-            document.getElementById('metric_' + def.key).value = '';
+        this.visibleDefs().forEach(function(def) {
+            var el = document.getElementById('metric_' + def.key);
+            if (el) el.value = '';
         });
     },
 
@@ -242,25 +549,25 @@ var MetricsManager = {
         return (Math.round(v * 100) / 100).toString();
     },
 
-    // 输入框实时限制：最多两位小数
+    // 输入框实时限制：最多两位小数（事件委托，指标增减后依然有效）
     bindDecimalLimit() {
-        this.METRIC_DEFS.forEach(function(def) {
-            var el = document.getElementById('metric_' + def.key);
-            if (!el) return;
-            el.addEventListener('input', function() {
-                var val = el.value;
-                if (val === '' || val === '-') return;
-                // 只保留数字和一个小数点，小数位超过两位则截断
-                var m = val.match(/^(\d*)(?:\.(\d*))?$/);
-                if (!m) {
-                    el.value = val.replace(/[^\d.]/g, '');
-                    return;
-                }
-                var intPart = m[1] || '0';
-                if (m[2] !== undefined && m[2].length > 2) {
-                    el.value = intPart + '.' + m[2].slice(0, 2);
-                }
-            });
+        var box = document.getElementById('metricFields');
+        if (!box) return;
+        box.addEventListener('input', function(e) {
+            var el = e.target;
+            if (!el || el.tagName !== 'INPUT') return;
+            var val = el.value;
+            if (val === '' || val === '-') return;
+            // 只保留数字和一个小数点，小数位超过两位则截断
+            var m = val.match(/^(\d*)(?:\.(\d*))?$/);
+            if (!m) {
+                el.value = val.replace(/[^\d.]/g, '');
+                return;
+            }
+            var intPart = m[1] || '0';
+            if (m[2] !== undefined && m[2].length > 2) {
+                el.value = intPart + '.' + m[2].slice(0, 2);
+            }
         });
     },
 
@@ -720,20 +1027,23 @@ var MetricsManager = {
         if (!tbody || !thead) return;
 
         var records = this.sortedRecords();
+        var defs = this.visibleDefs();
         if (countEl) countEl.textContent = records.length + ' 条';
 
         // 表头：英文缩写 + 下方中文名（小字）+ 目标范围
         var html = '<tr><th class="metric-date-col">日期</th>';
-        this.METRIC_DEFS.forEach(function(def) {
-            html += '<th>' + def.short +
-                '<small class="metric-th-cn">' + def.name + '</small>' +
-                '<small>' + self.rangeText(def) + ' ' + def.unit + '</small></th>';
+        defs.forEach(function(def) {
+            var top = def.short || def.name;
+            var sub = def.short ? def.name : '';
+            html += '<th>' + self.esc(top) +
+                (sub ? '<small class="metric-th-cn">' + self.esc(sub) + '</small>' : '') +
+                '<small>' + self.esc(self.rangeText(def)) + (def.unit ? ' ' + self.esc(def.unit) : '') + '</small></th>';
         });
         html += '<th>操作</th></tr>';
         thead.innerHTML = html;
 
         if (records.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="9" class="metric-empty">暂无检查记录，复查后在上方录入即可跟踪变化</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="' + (defs.length + 2) + '" class="metric-empty">暂无检查记录，复查后在上方录入即可跟踪变化</td></tr>';
             return;
         }
 
@@ -742,13 +1052,13 @@ var MetricsManager = {
             var prev = (i + 1 < records.length) ? records[i + 1] : null; // 上一条（更早）
             html += '<tr>';
             html += '<td class="metric-date-col">' + self.fmtDate(r.date) + '</td>';
-            self.METRIC_DEFS.forEach(function(def) {
+            defs.forEach(function(def) {
                 var v = r[def.key];
                 var status = self.metricStatus(def, v);
                 var cls = status === 'high' ? ' val-high' : (status === 'low' ? ' val-low' : '');
                 var txt = self.fmtVal(v);
                 // 与上次检查对比的趋势箭头
-                if (prev && v !== null && prev[def.key] !== null && prev[def.key] !== undefined) {
+                if (prev && v !== null && v !== undefined && prev[def.key] !== null && prev[def.key] !== undefined) {
                     if (v > prev[def.key]) txt += '<span class="metric-trend up">↑</span>';
                     else if (v < prev[def.key]) txt += '<span class="metric-trend down">↓</span>';
                 }
