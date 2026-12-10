@@ -3748,3 +3748,13 @@ input, textarea, select {
     padding: 7px 10px;
     margin: 0 0 10px;
 }
+
+/* 全局免责声明：顶栏下方细条，进入即可见，滚动后让位给内容 */
+.app-disclaimer {
+    margin: 0;
+    padding: 7px 20px 1px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    text-align: center;
+    color: var(--text-secondary);
+}
