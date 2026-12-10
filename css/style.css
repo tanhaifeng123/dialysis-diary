@@ -72,8 +72,9 @@ input, textarea, select {
     color: #fff;
     padding: 14px 20px;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
+    gap: 12px;
     box-shadow: 0 2px 12px rgba(25, 118, 210, 0.3);
 }
 
@@ -81,7 +82,21 @@ input, textarea, select {
     font-size: 19px;
     font-weight: 600;
     letter-spacing: 0.5px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    line-height: 1.35;
 }
+
+/* 顶栏右侧：免责声明小字 + 更新按钮 */
+.header-right {
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    min-width: 0;
+}
+.header-right .update-btn { align-self: flex-end; padding: 5px 12px; font-size: 12px; }
 
 .install-btn {
     background: rgba(255,255,255,0.2);
@@ -3749,12 +3764,13 @@ input, textarea, select {
     margin: 0 0 10px;
 }
 
-/* 全局免责声明：顶栏下方细条，进入即可见，滚动后让位给内容 */
+/* 免责声明：标题栏右侧白色小字，一行放不下自动两行 */
 .app-disclaimer {
     margin: 0;
-    padding: 7px 20px 1px;
-    font-size: 11.5px;
-    line-height: 1.55;
-    text-align: center;
-    color: var(--text-secondary);
+    max-width: 220px;
+    font-size: 10px;
+    line-height: 1.45;
+    text-align: right;
+    color: rgba(255, 255, 255, 0.86);
+    letter-spacing: 0.1px;
 }
