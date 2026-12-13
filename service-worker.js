@@ -1,6 +1,6 @@
 // Service Worker - 离线缓存
 
-const CACHE_NAME = 'dialysis-workbench-v113';
+const CACHE_NAME = 'dialysis-workbench-v114';
 const ASSETS = [
     './',
     './index.html',
