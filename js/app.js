@@ -110,6 +110,12 @@ var App = {
         var updateBtn = document.getElementById('updateBtn');
         if (updateBtn && typeof window.NativeBridge !== 'undefined' && window.NativeBridge.checkUpdate) {
             updateBtn.classList.remove('hidden');
+            // 启动后静默查一次线上版本，有新版则给按钮点红点（不下载文件、不打扰）
+            if (window.NativeBridge.checkVersionSilent) {
+                setTimeout(function () {
+                    try { window.NativeBridge.checkVersionSilent(); } catch (e) {}
+                }, 1200);
+            }
         }
     },
 
@@ -124,12 +130,24 @@ var App = {
         catch (e) { this.showToast('检查失败：' + e.message); }
     },
 
+    // 静默版本检查回调：remote > local 则点亮红点
+    onVersionChecked(remoteVer, localVer) {
+        var btn = document.getElementById('updateBtn');
+        if (!btn) return;
+        var r = parseInt(remoteVer, 10) || 0;
+        var l = parseInt(localVer, 10) || 0;
+        if (r > l) btn.classList.add('has-update');
+        else btn.classList.remove('has-update');
+    },
+
     // 原生层更新结果回调
     onUpdateResult(status, version) {
         if (status === 'updated') {
             this.showToast('✅ 已更新到 v' + version + '，正在刷新');
         } else if (status === 'latest') {
             this.showToast('✅ 已是最新版 v' + version);
+            var btn = document.getElementById('updateBtn');
+            if (btn) btn.classList.remove('has-update');
         } else {
             this.showToast('❌ 更新失败：' + version + '（请检查网络）');
         }
