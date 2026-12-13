@@ -3780,3 +3780,28 @@ input, textarea, select {
     .app-disclaimer { font-size: 7.8px; }
     .app-header .update-btn { padding: 4px 8px; font-size: 11px; }
 }
+
+/* ===== 更新按钮红点：线上有新版本时点亮 ===== */
+.update-btn { position: relative; }
+.update-btn.has-update::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 9px;
+    height: 9px;
+    background: #FF3B30;
+    border: 1.5px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.6);
+    animation: updateDotPulse 1.8s ease-out infinite;
+}
+@keyframes updateDotPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.55); }
+    70%  { box-shadow: 0 0 0 6px rgba(255, 59, 48, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0); }
+}
+/* 降低动画频率设定，尊重系统"减弱动态效果" */
+@media (prefers-reduced-motion: reduce) {
+    .update-btn.has-update::after { animation: none; }
+}
