@@ -106,16 +106,16 @@ var Activation = {
         if (this.inited) return;
         this.inited = true;
 
-        const req = await this.requestCode();
-        const savedReq = this.lsGet(this.KEYS.MY_FP, '');
-
-        // 已激活，且申请码未变（设备未换、数据未清）→ 放行
-        if (this.lsGet(this.KEYS.OK, false) && savedReq === req) {
+        // 已激活 → 直接放行。
+        // 不再二次比对申请码：换机/清数据时本地存储会整体丢失、OK 标记自然不存在；
+        // 而浏览器或系统更新会改变环境指纹（UA 版本号、分辨率等），
+        // 二次比对会把正常用户误判成“换了设备”，导致莫名其妙掉激活。故只认 OK 标记。
+        if (this.lsGet(this.KEYS.OK, false)) {
             this.unlock();
             return;
         }
 
-        // 未激活或设备已变 → 显示激活界面
+        // 未激活 → 显示激活界面
         this.showActivate();
     },
 
