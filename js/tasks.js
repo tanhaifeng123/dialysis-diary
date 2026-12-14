@@ -72,8 +72,18 @@ var TaskManager = {
         }
     },
 
-    // 删除任务
+    // 删除任务（先弹确认窗，防误删）
     remove(id) {
+        var task = this.tasks.find(t => t.id === id);
+        if (!task) return;
+        var self = this;
+        App.confirmDialog('确定删除任务「' + task.text + '」吗？\n删除后无法恢复。', function () {
+            self.doRemove(id);
+        });
+    },
+
+    // 真正执行删除
+    doRemove(id) {
         this.tasks = this.tasks.filter(t => t.id !== id);
         this.save();
         this.render();
