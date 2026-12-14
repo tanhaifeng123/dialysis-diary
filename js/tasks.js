@@ -187,20 +187,74 @@ var TaskManager = {
         setTimeout(function() { try { input.focus({ preventScroll: true }); } catch (e) {} }, 60);
     },
 
-    // 生成 .ics 日历文件并下载/打开 → 由手机系统日历接管提醒
+    // 加到手机日历：APK 用原生桥接，安卓浏览器用 intent://，iOS 用 .ics 文件
     addToCalendar(id) {
         var task = this.tasks.find(t => t.id === id);
         if (!task) return;
         if (!task.date) { App.showToast('请先设置日期'); return; }
 
-        var dt = task.date.replace(/-/g, '');
-        // 提醒时间：使用任务设定的时刻，未设置则默认 09:00
-        var tm = (task.time || '09:00').replace(':', '');
-        var startT = dt + 'T' + tm + '00';
-        var endT = dt + 'T' + tm + '30';
+        var title = task.text || '透析任务提醒';
+        var desc = '来自透析记录工作台的任务提醒';
+        var tm = task.time || '09:00';
+        var tp = String(tm).split(':');
+        var y = parseInt(task.date.slice(0, 4), 10);
+        var mo = parseInt(task.date.slice(5, 7), 10) - 1;
+        var d = parseInt(task.date.slice(8, 10), 10);
+        var hh = parseInt(tp[0], 10), mm = parseInt(tp[1] || '0', 10);
+        if (isNaN(y) || isNaN(mo) || isNaN(d) || isNaN(hh)) { App.showToast('日期或时间格式有误'); return; }
+        var startMs = new Date(y, mo, d, hh, isNaN(mm) ? 0 : mm, 0).getTime();
+        var endMs = startMs + 30 * 60 * 1000;
+
+        // 1) APK 内置原生桥接：直接打开系统日历的事件编辑页（最可靠，无需权限）
+        if (window.NativeBridge && typeof window.NativeBridge.addCalendarEvent === 'function') {
+            try {
+                window.NativeBridge.addCalendarEvent(title, desc, startMs, endMs);
+                App.showToast('已打开系统日历，请确认保存');
+                return;
+            } catch (e) { /* 桥接异常则继续尝试其它方式 */ }
+        }
+
+        // 2) 安卓浏览器：用 intent:// 唤起系统日历新建事件
+        var ua = navigator.userAgent || '';
+        if (/android/i.test(ua)) {
+            var enc = function (s) { return encodeURIComponent(s); };
+            var href = 'intent://com.android.calendar/events#Intent;' +
+                'action=android.intent.action.INSERT;' +
+                'type=vnd.android.cursor.item/event;' +
+                'S.title=' + enc(title) + ';' +
+                'S.description=' + enc(desc) + ';' +
+                'L.beginTime=' + startMs + ';' +
+                'L.endTime=' + endMs + ';' +
+                'end';
+            var link = document.createElement('a');
+            link.href = href;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            App.showToast('正在打开系统日历；如未弹出，请从下载目录打开日历文件');
+            // 兜底：仍生成 .ics，确保用户总有可用的加入方式
+            var self = this;
+            setTimeout(function () { self.downloadIcs(task, title, startMs, endMs); }, 1000);
+            return;
+        }
+
+        // 3) iOS / 其它：生成 .ics 文件，由系统日历接管
+        this.downloadIcs(task, title, startMs, endMs);
+        App.showToast('日历文件已生成，打开即可加入手机日历');
+    },
+
+    // 把本地时间戳格式化为 iCalendar 的 YYYYMMDDTHHmmss（本地时区）
+    icsLocal(ms) {
+        var d = new Date(ms);
+        var p = function (n) { return (n < 10 ? '0' : '') + n; };
+        return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) +
+            'T' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+    },
+
+    // 生成 .ics 文件并下载
+    downloadIcs(task, title, startMs, endMs) {
         var stamp = this.icsStamp();
         var uid = 'dialysis-task-' + task.id + '@dialysis-diary';
-
         var ics = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
@@ -209,30 +263,27 @@ var TaskManager = {
             'BEGIN:VEVENT',
             'UID:' + uid,
             'DTSTAMP:' + stamp,
-            'DTSTART;TZID=Asia/Shanghai:' + startT,
-            'DTEND;TZID=Asia/Shanghai:' + endT,
-            'SUMMARY:' + this.icsEscape(task.text),
+            'DTSTART;TZID=Asia/Shanghai:' + this.icsLocal(startMs),
+            'DTEND;TZID=Asia/Shanghai:' + this.icsLocal(endMs),
+            'SUMMARY:' + this.icsEscape(title),
             'DESCRIPTION:' + this.icsEscape('来自透析记录工作台的任务提醒'),
             'BEGIN:VALARM',
             'TRIGGER:-PT0M',
             'ACTION:DISPLAY',
-            'DESCRIPTION:' + this.icsEscape(task.text),
+            'DESCRIPTION:' + this.icsEscape(title),
             'END:VALARM',
             'END:VEVENT',
             'END:VCALENDAR'
         ].join('\r\n');
-
         var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = '任务提醒-' + task.text.slice(0, 10) + '.ics';
+        a.download = '任务提醒-' + String(title).slice(0, 10) + '.ics';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
-
-        App.showToast('日历文件已生成，打开即可加入手机日历');
+        setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
     },
 
     // iCalendar 时间戳
