@@ -187,7 +187,7 @@ var TaskManager = {
         setTimeout(function() { try { input.focus({ preventScroll: true }); } catch (e) {} }, 60);
     },
 
-    // 加到手机日历：APK 用原生桥接，安卓浏览器用 intent://，iOS 用 .ics 文件
+    // 加到手机日历：APK 用原生桥接，浏览器/iOS 用 .ics 文件（安卓浏览器不支持 intent://）
     addToCalendar(id) {
         var task = this.tasks.find(t => t.id === id);
         if (!task) return;
@@ -214,33 +214,16 @@ var TaskManager = {
             } catch (e) { /* 桥接异常则继续尝试其它方式 */ }
         }
 
-        // 2) 安卓浏览器：用 intent:// 唤起系统日历新建事件
-        var ua = navigator.userAgent || '';
-        if (/android/i.test(ua)) {
-            var enc = function (s) { return encodeURIComponent(s); };
-            var href = 'intent://com.android.calendar/events#Intent;' +
-                'action=android.intent.action.INSERT;' +
-                'type=vnd.android.cursor.item/event;' +
-                'S.title=' + enc(title) + ';' +
-                'S.description=' + enc(desc) + ';' +
-                'L.beginTime=' + startMs + ';' +
-                'L.endTime=' + endMs + ';' +
-                'end';
-            var link = document.createElement('a');
-            link.href = href;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            App.showToast('正在打开系统日历；如未弹出，请从下载目录打开日历文件');
-            // 兜底：仍生成 .ics，确保用户总有可用的加入方式
-            var self = this;
-            setTimeout(function () { self.downloadIcs(task, title, startMs, endMs); }, 1000);
-            return;
-        }
-
-        // 3) iOS / 其它：生成 .ics 文件，由系统日历接管
+        // 2) 安卓浏览器 / 旧版 App 壳：intent:// 在部分浏览器不被支持，改为下载 .ics 并明确提示
         this.downloadIcs(task, title, startMs, endMs);
-        App.showToast('日历文件已生成，打开即可加入手机日历');
+        var ua = navigator.userAgent || '';
+        if (/android/i.test(ua) && window.NativeBridge) {
+            App.showToast('已下载日历文件，请打开加入日历；装最新版 App 可直接唤起');
+        } else if (/android/i.test(ua)) {
+            App.showToast('已下载日历文件，请到「下载」目录打开加入日历');
+        } else {
+            App.showToast('日历文件已生成，打开即可加入手机日历');
+        }
     },
 
     // 把本地时间戳格式化为 iCalendar 的 YYYYMMDDTHHmmss（本地时区）
