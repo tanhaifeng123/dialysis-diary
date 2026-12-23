@@ -50,7 +50,24 @@ var App = {
 
     // 初始化
     init() {
-        // 食物数据由 foods-authoritative.js 直接提供权威原值，无需运行时合并/修订
+        // 1) 合并扩充食物数据（钾/磷/优质蛋白）
+        if (typeof FOOD_EXTRA !== 'undefined') {
+            mergeFoodData(FOOD_DATA, FOOD_EXTRA.k);
+            mergeFoodData(PHOS_DATA, FOOD_EXTRA.p);
+            mergeFoodData(PROTEIN_DATA, FOOD_EXTRA.pr);
+        }
+        // 2) 应用数据修订：全库合并后统一清理同名矛盾条目（依据第6版）
+        if (typeof FOOD_FIX_DATA !== 'undefined') {
+            applyFoodFixes(FOOD_DATA, FOOD_FIX_DATA.fix.k, 'k');
+            applyFoodFixes(PHOS_DATA, FOOD_FIX_DATA.fix.p, 'p');
+            applyFoodFixes(PROTEIN_DATA, FOOD_FIX_DATA.fix.pr, 'pr');
+        }
+        // 3) 合并本次新增食物（与既有名称不冲突）
+        if (typeof FOOD_FIX_DATA !== 'undefined') {
+            mergeFoodData(FOOD_DATA, FOOD_FIX_DATA.add.k);
+            mergeFoodData(PHOS_DATA, FOOD_FIX_DATA.add.p);
+            mergeFoodData(PROTEIN_DATA, FOOD_FIX_DATA.add.pr);
+        }
 
         this.initTabNav();
         this.initMineralSwitch();
@@ -236,7 +253,6 @@ var App = {
         this.foodSearchQuery = '';
         this.foodSortMode = false;
         this.currentFoodLevel = 'low';
-        this.updateFoodMineralUI();
         var btns = document.querySelectorAll('.mineral-switch-btn');
         btns.forEach(function(btn) {
             btn.addEventListener('click', function() {
@@ -294,9 +310,9 @@ var App = {
             pr: '仅供参考，具体以实际食物蛋白含量为准'
         };
         var sources = {
-            k: '数据来源：《中国食物成分表·标准版（第6版）》中国疾控中心营养与健康所官方平台（nlc.chinanutri.cn/fq），2026-12-23 全库核对；全部为官方原值，每100g可食部，无估算条目',
-            p: '数据来源：《中国食物成分表·标准版（第6版）》中国疾控中心官方平台；进口/西式食物取自 USDA FoodData Central（Foundation/SR Legacy）；2026-12-23 全库核对，每100g可食部',
-            pr: '数据来源：《中国食物成分表·标准版（第6版）》中国疾控中心官方平台；进口/西式食物取自 USDA FoodData Central；标⭐表示磷/蛋白比<20（相对优选）；2026-12-23 全库核对，每100g可食部'
+            k: '数据来源：《中国食物成分表·标准版（第6版）》中国疾控中心官方平台（2026-12 全库逐条核对）；个别无官方数据条目取自医院透析卫教资料',
+            p: '数据来源：《中国食物成分表·标准版（第6版）》官方平台逐条核对（2026-12）；进口食品取 USDA FoodData Central、品牌饮料取产品营养标签；数值为每100g可食部，因品种产地加工而异',
+            pr: '数据来源：《中国食物成分表·标准版（第6版）》官方平台逐条核对（2026-12）、USDA FoodData Central；磷/蛋白比参照 KDOQI 透析营养指南；数值为每100g可食部'
         };
         document.getElementById('foodCardTitle').textContent = titles[m] || titles.k;
         document.getElementById('foodIntro').innerHTML = intros[m] || intros.k;
