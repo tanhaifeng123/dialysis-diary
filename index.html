@@ -8,14 +8,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="透析日记">
-    <link rel="manifest" href="manifest.json?v=121">
+    <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
     <title>血液透析日记</title>
-    <link rel="stylesheet" href="css/style.css?v=121">
-    <script src="js/chart.umd.min.js?v=121" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=122">
+    <script src="js/chart.umd.min.js?v=122" defer></script>
 </head>
 <body>
     <!-- 授权激活（一码一设备） -->
@@ -588,7 +588,7 @@
                     <span class="food-sort-hint hidden" id="foodSortHint">按住右侧 ≡ 上下拖动分类，改完点「完成」</span>
                 </div>
                 <div id="foodList" class="food-list"></div>
-                <p class="food-source" id="foodSource">数据来源：《中国食物成分表·标准版（第6版）》中国疾控中心营养与健康所官方平台（nlc.chinanutri.cn/fq），2026-12-23 全库核对；全部为官方原值，每100g可食部，无估算条目</p>
+                <p class="food-source" id="foodSource">数据来源：《中国食物成分表·标准版（第6版）》中国疾控中心官方平台（2026-12 全库逐条核对）+ USDA（进口食品）+ 产品营养标签（品牌饮料）；饮食建议参考《成人慢性肾脏病食养指南（2024年版）》</p>
             </div>
         </section>
 
@@ -713,16 +713,18 @@
     <!-- Toast 提示 -->
     <div id="toast" class="toast"></div>
 
-    <script src="js/foods-authoritative.js?v=121" defer></script>
-    <script src="js/finance.js?v=121" defer></script>
-    <script src="js/tasks.js?v=121" defer></script>
-    <script src="js/blood-pressure.js?v=121" defer></script>
-    <script src="js/blood-glucose.js?v=121" defer></script>
-    <script src="js/metrics.js?v=121" defer></script>
-    <script src="js/records.js?v=121" defer></script>
-    <script src="js/stats.js?v=121" defer></script>
-    <script src="js/backup.js?v=121" defer></script>
-    <script src="js/activation.js?v=121" defer></script>
-    <script src="js/app.js?v=121" defer></script>
+    <script src="js/foods.js?v=122" defer></script>
+    <script src="js/foods-extra.js?v=122" defer></script>
+    <script src="js/foods-update.js?v=122" defer></script>
+    <script src="js/finance.js?v=122" defer></script>
+    <script src="js/tasks.js?v=122" defer></script>
+    <script src="js/blood-pressure.js?v=122" defer></script>
+    <script src="js/blood-glucose.js?v=122" defer></script>
+    <script src="js/metrics.js?v=122" defer></script>
+    <script src="js/records.js?v=122" defer></script>
+    <script src="js/stats.js?v=122" defer></script>
+    <script src="js/backup.js?v=122" defer></script>
+    <script src="js/activation.js?v=122" defer></script>
+    <script src="js/app.js?v=122" defer></script>
 </body>
 </html>
